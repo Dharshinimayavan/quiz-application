@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>QuizApp – User Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --primary:#4f46e5;--primary-dark:#3730a3;--primary-light:#818cf8;
+      --accent:#06b6d4;--success:#10b981;--warning:#f59e0b;--danger:#ef4444;
+      --dark:#0f172a;--text:#1e293b;--muted:#64748b;--border:#e2e8f0;
+      --light:#f8fafc;--sidebar-w:260px;
+    }
+    html,body{height:100%;font-family:'Poppins',sans-serif;background:var(--light);overflow-x:hidden;}
+
+    /* ── SIDEBAR ── */
+    .sidebar{
+      position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);
+      background:linear-gradient(160deg,#0f172a 0%,#1e1b4b 60%,#1e40af 100%);
+      display:flex;flex-direction:column;z-index:100;
+      transition:transform .3s ease;
+      box-shadow:4px 0 30px rgba(0,0,0,0.25);
+    }
+    .sidebar.collapsed{transform:translateX(calc(-1 * var(--sidebar-w)));}
+
+    .sb-brand{
+      display:flex;align-items:center;gap:12px;
+      padding:24px 20px 20px;border-bottom:1px solid rgba(255,255,255,.08);
+    }
+    .sb-logo{
+      width:44px;height:44px;border-radius:14px;
+      background:linear-gradient(135deg,var(--primary),var(--accent));
+      display:flex;align-items:center;justify-content:center;font-size:22px;
+    }
+    .sb-brand-name{font-size:20px;font-weight:800;color:#fff;}
+    .sb-brand-name span{color:var(--primary-light);}
+
+    .sb-user{
+      display:flex;align-items:center;gap:12px;
+      padding:16px 20px;margin:12px 12px 0;
+      background:rgba(255,255,255,.06);border-radius:14px;
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .sb-avatar{
+      width:40px;height:40px;border-radius:12px;
+      background:linear-gradient(135deg,var(--primary),var(--accent));
+      display:flex;align-items:center;justify-content:center;
+      font-size:18px;font-weight:700;color:#fff;flex-shrink:0;
+    }
+    .sb-uname{font-size:14px;font-weight:600;color:#fff;}
+    .sb-urole{font-size:11px;color:rgba(255,255,255,.5);margin-top:1px;}
+
+    .sb-nav{flex:1;padding:16px 12px;overflow-y:auto;}
+    .sb-section-label{
+      font-size:10px;font-weight:700;letter-spacing:1.5px;
+      color:rgba(255,255,255,.35);text-transform:uppercase;
+      padding:0 8px;margin:16px 0 8px;
+    }
+    .sb-item{
+      display:flex;align-items:center;gap:12px;
+      padding:11px 14px;border-radius:12px;
+      color:rgba(255,255,255,.65);font-size:14px;font-weight:500;
+      text-decoration:none;cursor:pointer;
+      transition:all .2s;margin-bottom:2px;position:relative;
+    }
+    .sb-item:hover{background:rgba(255,255,255,.08);color:#fff;}
+    .sb-item.active{
+      background:linear-gradient(135deg,rgba(79,70,229,.6),rgba(6,182,212,.3));
+      color:#fff;
+      box-shadow:0 4px 14px rgba(79,70,229,.3);
+    }
+    .sb-item i{width:18px;text-align:center;font-size:15px;}
+    .sb-badge{
+      margin-left:auto;background:var(--danger);color:#fff;
+      font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;
+    }
+    .sb-item .sb-arrow{margin-left:auto;font-size:11px;opacity:.5;}
+
+    .sb-footer{
+      padding:16px 12px;border-top:1px solid rgba(255,255,255,.08);
+    }
+    .sb-logout{
+      display:flex;align-items:center;gap:10px;
+      padding:11px 14px;border-radius:12px;
+      color:rgba(255,255,255,.6);font-size:14px;font-weight:500;
+      cursor:pointer;transition:all .2s;
+      background:none;border:none;width:100%;font-family:'Poppins',sans-serif;
+    }
+    .sb-logout:hover{background:rgba(239,68,68,.15);color:#fca5a5;}
+
+    /* ── TOPBAR ── */
+    .topbar{
+      position:fixed;top:0;left:var(--sidebar-w);right:0;height:68px;
+      background:rgba(255,255,255,.92);backdrop-filter:blur(20px);
+      border-bottom:1px solid var(--border);
+      display:flex;align-items:center;justify-content:space-between;
+      padding:0 28px;z-index:99;
+      transition:left .3s ease;
+      box-shadow:0 2px 20px rgba(0,0,0,.06);
+    }
+    .topbar.full{left:0;}
+    .topbar-left{display:flex;align-items:center;gap:14px;}
+    .burger{
+      background:none;border:none;cursor:pointer;
+      font-size:20px;color:var(--muted);padding:4px;
+      transition:color .2s;
+    }
+    .burger:hover{color:var(--primary);}
+    .topbar-title{font-size:18px;font-weight:700;color:var(--dark);}
+    .topbar-right{display:flex;align-items:center;gap:12px;}
+
+    .notif-btn{
+      width:40px;height:40px;border-radius:12px;
+      background:var(--light);border:1px solid var(--border);
+      display:flex;align-items:center;justify-content:center;
+      cursor:pointer;color:var(--muted);font-size:16px;
+      position:relative;transition:all .2s;
+    }
+    .notif-btn:hover{background:var(--primary);color:#fff;border-color:var(--primary);}
+    .notif-dot{
+      position:absolute;top:8px;right:8px;
+      width:8px;height:8px;border-radius:50%;
+      background:var(--danger);border:2px solid #fff;
+    }
+
+    .top-user{
+      display:flex;align-items:center;gap:10px;
+      background:var(--light);border:1px solid var(--border);
+      border-radius:12px;padding:7px 14px 7px 7px;cursor:pointer;
+      transition:all .2s;
+    }
+    .top-user:hover{border-color:var(--primary);background:#f5f3ff;}
+    .top-avatar{
+      width:32px;height:32px;border-radius:10px;
+      background:linear-gradient(135deg,var(--primary),var(--accent));
+      display:flex;align-items:center;justify-content:center;
+      font-size:14px;font-weight:700;color:#fff;
+    }
+    .top-uname{font-size:13px;font-weight:600;color:var(--text);}
+
+    /* ── MAIN ── */
+    .main{
+      margin-left:var(--sidebar-w);padding-top:68px;
+      min-height:100vh;transition:margin-left .3s ease;
+    }
+    .main.full{margin-left:0;}
+    .content{padding:28px;}
+
+    /* ── WELCOME BANNER ── */
+    .welcome-banner{
+      background:linear-gradient(135deg,var(--primary) 0%,var(--primary-dark) 50%,#1e40af 100%);
+      border-radius:20px;padding:28px 32px;
+      display:flex;justify-content:space-between;align-items:center;
+      flex-wrap:wrap;gap:16px;margin-bottom:24px;
+      position:relative;overflow:hidden;
+    }
+    .welcome-banner::before{
+      content:'';position:absolute;inset:0;
+      background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .welcome-text{position:relative;z-index:1;}
+    .welcome-text h2{font-size:24px;font-weight:800;color:#fff;margin-bottom:6px;}
+    .welcome-text p{font-size:14px;color:rgba(255,255,255,.8);}
+    .welcome-actions{display:flex;gap:10px;position:relative;z-index:1;}
+    .btn-wh{
+      padding:10px 22px;border-radius:12px;font-size:14px;font-weight:600;
+      display:inline-flex;align-items:center;gap:8px;
+      text-decoration:none;cursor:pointer;transition:all .2s;
+      font-family:'Poppins',sans-serif;border:none;
+    }
+    .btn-wh-solid{background:#fff;color:var(--primary);}
+    .btn-wh-solid:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.15);color:var(--primary-dark);}
+    .btn-wh-outline{background:rgba(255,255,255,.15);color:#fff;border:2px solid rgba(255,255,255,.4);}
+    .btn-wh-outline:hover{background:rgba(255,255,255,.25);color:#fff;}
+
+    /* ── STAT CARDS ── */
+    .stat-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px;margin-bottom:24px;}
+    .stat-card{
+      background:#fff;border-radius:18px;padding:22px 20px;
+      border:1px solid var(--border);
+      display:flex;align-items:center;gap:16px;
+      transition:all .3s;position:relative;overflow:hidden;
+    }
+    .stat-card::after{
+      content:'';position:absolute;bottom:0;left:0;right:0;height:3px;
+    }
+    .stat-card:nth-child(1)::after{background:linear-gradient(90deg,var(--primary),var(--primary-light));}
+    .stat-card:nth-child(2)::after{background:linear-gradient(90deg,var(--success),#34d399);}
+    .stat-card:nth-child(3)::after{background:linear-gradient(90deg,var(--warning),#fbbf24);}
+    .stat-card:nth-child(4)::after{background:linear-gradient(90deg,var(--accent),#22d3ee);}
+    .stat-card:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(0,0,0,.08);}
+    .stat-icon{
+      width:52px;height:52px;border-radius:16px;
+      display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;
+    }
+    .stat-val{font-size:26px;font-weight:800;color:var(--dark);line-height:1;}
+    .stat-label{font-size:13px;color:var(--muted);margin-top:3px;}
+    .stat-change{font-size:11px;font-weight:600;margin-top:4px;display:flex;align-items:center;gap:4px;}
+    .stat-change.up{color:var(--success);}
+    .stat-change.down{color:var(--danger);}
+
+    /* ── SECTION HEADING ── */
+    .sec-head{
+      display:flex;justify-content:space-between;align-items:center;
+      margin-bottom:16px;
+    }
+    .sec-head h3{font-size:17px;font-weight:700;color:var(--dark);}
+    .sec-head a{font-size:13px;color:var(--primary);text-decoration:none;font-weight:600;}
+    .sec-head a:hover{text-decoration:underline;}
+
+    /* ── QUICK QUIZ CARDS ── */
+    .quiz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-bottom:28px;}
+    .qcard{
+      background:#fff;border-radius:18px;padding:22px;
+      border:1px solid var(--border);
+      transition:all .3s;cursor:pointer;
+      text-decoration:none;color:inherit;display:block;
+    }
+    .qcard:hover{transform:translateY(-5px);box-shadow:0 16px 40px rgba(79,70,229,.1);border-color:rgba(79,70,229,.2);color:inherit;text-decoration:none;}
+    .qcard-icon{
+      width:52px;height:52px;border-radius:16px;
+      display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:14px;
+    }
+    .qcard-title{font-size:16px;font-weight:700;color:var(--dark);margin-bottom:6px;}
+    .qcard-desc{font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.6;}
+    .qcard-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+    .qbadge{
+      font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;
+    }
+    .qcard-btn{
+      display:block;width:100%;margin-top:14px;
+      padding:10px;border-radius:11px;
+      background:linear-gradient(135deg,var(--primary),var(--accent));
+      color:#fff;font-weight:600;font-size:13px;text-align:center;
+      border:none;cursor:pointer;font-family:'Poppins',sans-serif;
+      transition:all .2s;text-decoration:none;
+    }
+    .qcard-btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(79,70,229,.4);color:#fff;}
+
+    /* ── RESULTS TABLE ── */
+    .results-card{background:#fff;border-radius:18px;border:1px solid var(--border);overflow:hidden;margin-bottom:28px;}
+    .results-card table{width:100%;border-collapse:collapse;}
+    .results-card thead th{
+      background:var(--light);padding:13px 18px;
+      font-size:12px;font-weight:700;color:var(--muted);
+      text-transform:uppercase;letter-spacing:.5px;
+      border-bottom:1px solid var(--border);
+    }
+    .results-card tbody td{
+      padding:14px 18px;font-size:14px;color:var(--text);
+      border-bottom:1px solid var(--light);vertical-align:middle;
+    }
+    .results-card tbody tr:last-child td{border-bottom:none;}
+    .results-card tbody tr:hover{background:#fafafa;}
+    .score-bar-wrap{display:flex;align-items:center;gap:10px;}
+    .score-bar{width:80px;height:6px;background:var(--border);border-radius:3px;overflow:hidden;flex-shrink:0;}
+    .score-fill{height:100%;border-radius:3px;}
+    .pass-badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+    .pass{background:#d1fae5;color:#065f46;}
+    .fail{background:#fee2e2;color:#991b1b;}
+
+    /* ── PROGRESS CHART ── */
+    .charts-row{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:28px;}
+    .chart-card{background:#fff;border-radius:18px;border:1px solid var(--border);padding:22px;}
+    .chart-title{font-size:15px;font-weight:700;color:var(--dark);margin-bottom:18px;}
+    .mini-chart{display:flex;align-items:flex-end;gap:8px;height:100px;padding-top:12px;}
+    .bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;}
+    .bar-item{
+      width:100%;border-radius:6px 6px 0 0;
+      transition:all .3s;cursor:pointer;min-height:4px;
+    }
+    .bar-item:hover{opacity:.8;}
+    .bar-label{font-size:10px;color:var(--muted);text-align:center;}
+
+    /* Donut chart */
+    .donut-wrap{display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap;}
+    .donut-svg{width:120px;height:120px;flex-shrink:0;}
+    .donut-legend{display:flex;flex-direction:column;gap:10px;}
+    .legend-item{display:flex;align-items:center;gap:8px;font-size:13px;}
+    .legend-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0;}
+
+    /* ── ACTIVITY FEED ── */
+    .activity-card{background:#fff;border-radius:18px;border:1px solid var(--border);padding:22px;margin-bottom:28px;}
+    .activity-item{
+      display:flex;align-items:flex-start;gap:12px;
+      padding:12px 0;border-bottom:1px solid var(--light);
+    }
+    .activity-item:last-child{border-bottom:none;}
+    .act-icon{
+      width:38px;height:38px;border-radius:12px;
+      display:flex;align-items:center;justify-content:center;
+      font-size:16px;flex-shrink:0;
+    }
+    .act-text{font-size:14px;color:var(--text);line-height:1.5;}
+    .act-text strong{font-weight:600;}
+    .act-time{font-size:12px;color:var(--muted);margin-top:2px;}
+
+    /* ── LEADERBOARD ── */
+    .lb-card{background:#fff;border-radius:18px;border:1px solid var(--border);padding:22px;}
+    .lb-row{
+      display:flex;align-items:center;gap:12px;
+      padding:10px 0;border-bottom:1px solid var(--light);
+    }
+    .lb-row:last-child{border-bottom:none;}
+    .lb-rank{
+      width:28px;height:28px;border-radius:8px;
+      display:flex;align-items:center;justify-content:center;
+      font-size:12px;font-weight:700;flex-shrink:0;
+    }
+    .lb-rank.gold  {background:#fef3c7;color:#d97706;}
+    .lb-rank.silver{background:#f1f5f9;color:#475569;}
+    .lb-rank.bronze{background:#fef9c3;color:#b45309;}
+    .lb-rank.other {background:var(--light);color:var(--muted);}
+    .lb-avatar{
+      width:36px;height:36px;border-radius:10px;
+      display:flex;align-items:center;justify-content:center;
+      font-size:16px;font-weight:700;color:#fff;flex-shrink:0;
+    }
+    .lb-name{font-size:14px;font-weight:600;color:var(--text);}
+    .lb-score{font-size:13px;color:var(--muted);margin-left:auto;font-weight:600;}
+    .lb-me{background:linear-gradient(90deg,#f5f3ff,#eff6ff)!important;border-radius:10px;}
+
+    /* ── MOBILE OVERLAY ── */
+    .sb-overlay{
+      display:none;position:fixed;inset:0;
+      background:rgba(0,0,0,.5);z-index:99;
+    }
+    .sb-overlay.show{display:block;}
+
+    @media(max-width:991px){
+      .sidebar{transform:translateX(calc(-1 * var(--sidebar-w)));}
+      .sidebar.open{transform:translateX(0);}
+      .topbar{left:0!important;}
+      .main{margin-left:0!important;}
+      .charts-row{grid-template-columns:1fr;}
+    }
+    @media(max-width:576px){
+      .content{padding:16px;}
+      .stat-cards{grid-template-columns:1fr 1fr;}
+      .welcome-banner{padding:20px;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- Sidebar overlay (mobile) -->
+<div class="sb-overlay" id="sbOverlay" onclick="toggleSidebar()"></div>
+
+<!-- ══════════ SIDEBAR ══════════ -->
+<div class="sidebar" id="sidebar">
+
+  <div class="sb-brand">
+    <div class="sb-logo">🎯</div>
+    <span class="sb-brand-name">Quiz<span>App</span></span>
+  </div>
+
+  <div class="sb-user">
+    <div class="sb-avatar" id="sbAvatar">J</div>
+    <div>
+      <div class="sb-uname" id="sbName">John Doe</div>
+      <div class="sb-urole">🟢 Student</div>
+    </div>
+  </div>
+
+  <nav class="sb-nav">
+    <div class="sb-section-label">Main Menu</div>
+
+    <a href="dashboard.html" class="sb-item active">
+      <i class="fa fa-gauge"></i> Dashboard
+    </a>
+    <a href="quizzes.html" class="sb-item">
+      <i class="fa fa-layer-group"></i> Browse Quizzes
+      <span class="sb-badge">4</span>
+    </a>
+    <a href="results.html" class="sb-item">
+      <i class="fa fa-chart-bar"></i> My Results
+    </a>
+    <a href="profile.html" class="sb-item">
+      <i class="fa fa-user-circle"></i> My Profile
+    </a>
+
+    <div class="sb-section-label">Quick Quiz</div>
+    <a href="quizzes.html#java" class="sb-item">
+      <i class="fa fa-coffee" style="color:#f59e0b"></i> Java Basics
+    </a>
+    <a href="quizzes.html#spring" class="sb-item">
+      <i class="fa fa-leaf" style="color:#10b981"></i> Spring Boot
+    </a>
+    <a href="quizzes.html#dsa" class="sb-item">
+      <i class="fa fa-diagram-project" style="color:#06b6d4"></i> Data Structures
+    </a>
+    <a href="quizzes.html#web" class="sb-item">
+      <i class="fa fa-globe" style="color:#a855f7"></i> Web Dev
+    </a>
+
+    <div class="sb-section-label">Account</div>
+    <a href="home.html" class="sb-item">
+      <i class="fa fa-house"></i> Home
+    </a>
+  </nav>
+
+  <div class="sb-footer">
+    <button class="sb-logout" onclick="logout()">
+      <i class="fa fa-right-from-bracket"></i> Logout
+    </button>
+  </div>
+</div>
+
+<!-- ══════════ TOPBAR ══════════ -->
+<div class="topbar" id="topbar">
+  <div class="topbar-left">
+    <button class="burger" onclick="toggleSidebar()">
+      <i class="fa fa-bars"></i>
+    </button>
+    <span class="topbar-title" id="topTitle">Dashboard</span>
+  </div>
+  <div class="topbar-right">
+    <div class="notif-btn" title="Notifications">
+      <i class="fa fa-bell"></i>
+      <div class="notif-dot"></div>
+    </div>
+    <div class="top-user" onclick="window.location.href='profile.html'">
+      <div class="top-avatar" id="topAvatar">J</div>
+      <span class="top-uname" id="topName">John Doe</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ MAIN CONTENT ══════════ -->
+<div class="main" id="main">
+  <div class="content">
+
+    <!-- Welcome Banner -->
+    <div class="welcome-banner">
+      <div class="welcome-text">
+        <h2>Good morning, <span id="wName">John</span>! 👋</h2>
+        <p>You have <strong>4 quizzes</strong> available. Ready to test your skills today?</p>
+      </div>
+      <div class="welcome-actions">
+        <a href="quizzes.html" class="btn-wh btn-wh-solid">
+          <i class="fa fa-play"></i> Start a Quiz
+        </a>
+        <a href="results.html" class="btn-wh btn-wh-outline">
+          <i class="fa fa-chart-line"></i> My Results
+        </a>
+      </div>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="stat-cards">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#ede9fe">📋</div>
+        <div>
+          <div class="stat-val" id="statAvail">4</div>
+          <div class="stat-label">Available Quizzes</div>
+          <div class="stat-change up"><i class="fa fa-arrow-up"></i> 1 new this week</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#d1fae5">✅</div>
+        <div>
+          <div class="stat-val" id="statAttempted">0</div>
+          <div class="stat-label">Quizzes Attempted</div>
+          <div class="stat-change" id="statAttemptChange" style="color:var(--muted)">No attempts yet</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#fef3c7">🏆</div>
+        <div>
+          <div class="stat-val" id="statAvg">—</div>
+          <div class="stat-label">Average Score</div>
+          <div class="stat-change" id="statAvgChange" style="color:var(--muted)">Attempt a quiz</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#cffafe">⭐</div>
+        <div>
+          <div class="stat-val" id="statBest">—</div>
+          <div class="stat-label">Best Score</div>
+          <div class="stat-change" id="statBestChange" style="color:var(--muted)">No record yet</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="charts-row">
+      <!-- Bar chart -->
+      <div class="chart-card">
+        <div class="chart-title">📈 Score Trend (Last 6 Attempts)</div>
+        <div class="mini-chart" id="barChart">
+          <!-- filled by JS -->
+        </div>
+      </div>
+      <!-- Donut -->
+      <div class="chart-card">
+        <div class="chart-title">📊 Quiz Performance</div>
+        <div class="donut-wrap">
+          <svg class="donut-svg" viewBox="0 0 36 36">
+            <circle cx="18" cy="18" r="15.9" fill="none" stroke="#e2e8f0" stroke-width="3.5"/>
+            <circle cx="18" cy="18" r="15.9" fill="none" stroke="#10b981" stroke-width="3.5"
+              stroke-dasharray="0 100" id="donutPass"
+              stroke-dashoffset="25" stroke-linecap="round"
+              style="transition:stroke-dasharray .8s ease;transform:rotate(-90deg);transform-origin:50% 50%"/>
+            <circle cx="18" cy="18" r="15.9" fill="none" stroke="#ef4444" stroke-width="3.5"
+              stroke-dasharray="0 100" id="donutFail"
+              stroke-dashoffset="25" stroke-linecap="round"
+              style="transition:stroke-dasharray .8s ease;transform:rotate(-90deg);transform-origin:50% 50%"/>
+            <text x="18" y="20" text-anchor="middle" font-size="7" font-weight="700" fill="#0f172a" id="donutText">—</text>
+          </svg>
+          <div class="donut-legend">
+            <div class="legend-item">
+              <div class="legend-dot" style="background:#10b981"></div>
+              <span><b id="passCount">0</b> Passed</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background:#ef4444"></div>
+              <span><b id="failCount">0</b> Failed</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background:#e2e8f0"></div>
+              <span><b id="notCount">4</b> Not Attempted</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <!-- Available quizzes -->
+        <div class="sec-head">
+          <h3>🎯 Available Quizzes</h3>
+          <a href="quizzes.html">View all →</a>
+        </div>
+        <div class="quiz-grid" id="quizGrid">
+          <!-- filled by JS -->
+        </div>
+
+        <!-- Recent Results -->
+        <div class="sec-head">
+          <h3>📊 Recent Results</h3>
+          <a href="results.html">See all →</a>
+        </div>
+        <div class="results-card">
+          <table>
+            <thead>
+              <tr>
+                <th>Quiz</th>
+                <th>Score</th>
+                <th>Progress</th>
+                <th>Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody">
+              <tr>
+                <td colspan="5" style="text-align:center;color:var(--muted);padding:28px">
+                  <div style="font-size:36px;margin-bottom:8px">📋</div>
+                  No quiz attempts yet. <a href="quizzes.html" style="color:var(--primary)">Start your first quiz!</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <!-- Activity feed -->
+        <div class="sec-head"><h3>🕐 Recent Activity</h3></div>
+        <div class="activity-card" id="activityFeed">
+          <div class="activity-item">
+            <div class="act-icon" style="background:#ede9fe">🎯</div>
+            <div>
+              <div class="act-text">Welcome to <strong>QuizApp</strong>! Take your first quiz.</div>
+              <div class="act-time">Just now</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="act-icon" style="background:#d1fae5">📋</div>
+            <div>
+              <div class="act-text"><strong>4 quizzes</strong> are available for you.</div>
+              <div class="act-time">Today</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="act-icon" style="background:#cffafe">💡</div>
+            <div>
+              <div class="act-text">Tip: Score <strong>60% or above</strong> to pass a quiz.</div>
+              <div class="act-time">Today</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Leaderboard -->
+        <div class="sec-head" style="margin-top:24px"><h3>🏅 Leaderboard</h3></div>
+        <div class="lb-card">
+          <div class="lb-row lb-me">
+            <div class="lb-rank gold">👑</div>
+            <div class="lb-avatar" style="background:linear-gradient(135deg,#4f46e5,#06b6d4)" id="lbAvatar">J</div>
+            <div>
+              <div class="lb-name" id="lbName">You</div>
+              <div style="font-size:11px;color:var(--muted)">🏆 Current user</div>
+            </div>
+            <div class="lb-score" id="lbScore">—</div>
+          </div>
+          <div class="lb-row">
+            <div class="lb-rank silver">2</div>
+            <div class="lb-avatar" style="background:linear-gradient(135deg,#06b6d4,#0891b2)">P</div>
+            <div><div class="lb-name">Priya P.</div></div>
+            <div class="lb-score">85%</div>
+          </div>
+          <div class="lb-row">
+            <div class="lb-rank bronze">3</div>
+            <div class="lb-avatar" style="background:linear-gradient(135deg,#10b981,#059669)">R</div>
+            <div><div class="lb-name">Rahul S.</div></div>
+            <div class="lb-score">78%</div>
+          </div>
+          <div class="lb-row">
+            <div class="lb-rank other">4</div>
+            <div class="lb-avatar" style="background:linear-gradient(135deg,#f59e0b,#d97706)">A</div>
+            <div><div class="lb-name">Arjun M.</div></div>
+            <div class="lb-score">72%</div>
+          </div>
+          <div class="lb-row">
+            <div class="lb-rank other">5</div>
+            <div class="lb-avatar" style="background:linear-gradient(135deg,#a855f7,#7c3aed)">S</div>
+            <div><div class="lb-name">Sneha K.</div></div>
+            <div class="lb-score">68%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+
+<script>
+  /* ── Auth guard ── */
+  const token = localStorage.getItem('token');
+  const name  = localStorage.getItem('name') || 'Student';
+  const role  = localStorage.getItem('role') || 'USER';
+  if (!token) window.location.href = 'login.html';
+  if (role === 'ADMIN') window.location.href = 'admin.html';
+
+  /* ── Set user info ── */
+  const initial = name.charAt(0).toUpperCase();
+  document.getElementById('sbName').textContent    = name;
+  document.getElementById('sbAvatar').textContent  = initial;
+  document.getElementById('topName').textContent   = name;
+  document.getElementById('topAvatar').textContent = initial;
+  document.getElementById('lbName').textContent    = name;
+  document.getElementById('lbAvatar').textContent  = initial;
+  document.getElementById('wName').textContent     = name.split(' ')[0];
+
+  /* ── Sidebar toggle ── */
+  let sbOpen = window.innerWidth >= 992;
+  function toggleSidebar() {
+    const sb  = document.getElementById('sidebar');
+    const ov  = document.getElementById('sbOverlay');
+    const isDesktop = window.innerWidth >= 992;
+    if (isDesktop) {
+      sbOpen = !sbOpen;
+      sb.classList.toggle('collapsed', !sbOpen);
+      document.getElementById('main').style.marginLeft    = sbOpen ? 'var(--sidebar-w)' : '0';
+      document.getElementById('topbar').style.left        = sbOpen ? 'var(--sidebar-w)' : '0';
+    } else {
+      sb.classList.toggle('open');
+      ov.classList.toggle('show');
+    }
+  }
+
+  /* ── Quiz data ── */
+  const quizzes = [
+    { id:1, title:'Java Basics',      icon:'☕', bg:'#ede9fe', desc:'Core Java, OOP, data types.',         q:5, dur:15, color:'#6d28d9' },
+    { id:2, title:'Spring Boot',      icon:'🌿', bg:'#cffafe', desc:'REST APIs, Security, JPA.',           q:5, dur:20, color:'#0e7490' },
+    { id:3, title:'Data Structures',  icon:'🌲', bg:'#d1fae5', desc:'Stacks, trees, sorting algos.',       q:5, dur:25, color:'#065f46' },
+    { id:4, title:'Web Development',  icon:'🌐', bg:'#fef3c7', desc:'HTML, CSS, JavaScript basics.',       q:5, dur:10, color:'#92400e' },
+  ];
+
+  /* ── Render quiz grid ── */
+  const grid = document.getElementById('quizGrid');
+  quizzes.forEach(q => {
+    grid.innerHTML += `
+      <div class="qcard">
+        <div class="qcard-icon" style="background:${q.bg}">${q.icon}</div>
+        <div class="qcard-title">${q.title}</div>
+        <div class="qcard-desc">${q.desc}</div>
+        <div class="qcard-meta">
+          <span class="qbadge" style="background:${q.bg};color:${q.color}">❓ ${q.q} Questions</span>
+          <span class="qbadge" style="background:#f1f5f9;color:#64748b">⏱ ${q.dur} min</span>
+        </div>
+        <a href="quiz.html?id=${q.id}" class="qcard-btn">Start Quiz →</a>
+      </div>`;
+  });
+
+  /* ── Load results from localStorage ── */
+  const results = JSON.parse(localStorage.getItem('quiz_results') || '[]');
+
+  if (results.length > 0) {
+    /* Stats */
+    const attempted = results.length;
+    const avg = Math.round(results.reduce((s,r)=>s+(r.score/r.total*100),0)/attempted);
+    const best= Math.max(...results.map(r=>Math.round(r.score/r.total*100)));
+    const passed = results.filter(r=>(r.score/r.total*100)>=60).length;
+    const failed = attempted - passed;
+
+    document.getElementById('statAttempted').textContent = attempted;
+    document.getElementById('statAvg').textContent       = avg+'%';
+    document.getElementById('statBest').textContent      = best+'%';
+    document.getElementById('statAvgChange').className   = 'stat-change '+(avg>=60?'up':'down');
+    document.getElementById('statAvgChange').innerHTML   = avg>=60?'<i class="fa fa-arrow-up"></i> Above pass mark':'<i class="fa fa-arrow-down"></i> Below pass mark';
+    document.getElementById('statBestChange').textContent = 'Best: '+best+'%';
+    document.getElementById('passCount').textContent = passed;
+    document.getElementById('failCount').textContent = failed;
+    document.getElementById('notCount').textContent  = Math.max(0, 4 - attempted);
+    document.getElementById('lbScore').textContent   = avg + '%';
+
+    /* Donut */
+    const total = 4;
+    const pPct  = Math.round(passed / total * 100);
+    const fPct  = Math.round(failed / total * 100);
+    document.getElementById('donutPass').setAttribute('stroke-dasharray', pPct+' '+(100-pPct));
+    document.getElementById('donutFail').setAttribute('stroke-dasharray', fPct+' '+(100-fPct));
+    document.getElementById('donutFail').setAttribute('stroke-dashoffset', 25 - pPct);
+    document.getElementById('donutText').textContent = avg+'%';
+
+    /* Results table */
+    const tbody = document.getElementById('resultsBody');
+    tbody.innerHTML = '';
+    [...results].reverse().slice(0,5).forEach(r => {
+      const pct = Math.round(r.score/r.total*100);
+      const pass = pct >= 60;
+      tbody.innerHTML += `
+        <tr>
+          <td><strong>${r.quizTitle}</strong></td>
+          <td>${r.score}/${r.total}</td>
+          <td>
+            <div class="score-bar-wrap">
+              <div class="score-bar">
+                <div class="score-fill" style="width:${pct}%;background:${pass?'#10b981':'#ef4444'}"></div>
+              </div>
+              <span style="font-size:12px;font-weight:600">${pct}%</span>
+            </div>
+          </td>
+          <td style="color:var(--muted);font-size:13px">${new Date(r.date).toLocaleDateString()}</td>
+          <td><span class="pass-badge ${pass?'pass':'fail'}">${pass?'PASSED':'FAILED'}</span></td>
+        </tr>`;
+    });
+  }
+
+  /* ── Bar chart (last 6 results or demo data) ── */
+  const chartData = results.length
+    ? results.slice(-6).map(r=>({ label:r.quizTitle.split(' ')[0], val:Math.round(r.score/r.total*100) }))
+    : [
+        {label:'Java',val:0},{label:'Spring',val:0},{label:'DSA',val:0},
+        {label:'Web',val:0},{label:'—',val:0},{label:'—',val:0}
+      ];
+  const maxVal = Math.max(...chartData.map(d=>d.val), 100);
+  const colors = ['#4f46e5','#06b6d4','#10b981','#f59e0b','#a855f7','#ef4444'];
+  const bc = document.getElementById('barChart');
+  bc.innerHTML = '';
+  chartData.forEach((d,i)=>{
+    const h = Math.max(4, Math.round((d.val/maxVal)*88));
+    bc.innerHTML += `
+      <div class="bar-wrap">
+        <div class="bar-item" style="height:${h}px;background:${colors[i]};opacity:${d.val?1:.2}"
+             title="${d.label}: ${d.val}%"></div>
+        <div class="bar-label">${d.label}</div>
+      </div>`;
+  });
+
+  /* ── Logout ── */
+  function logout() {
+    if (confirm('Are you sure you want to logout?')) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('name');
+      localStorage.removeItem('email');
+      localStorage.removeItem('role');
+      window.location.href = 'login.html';
+    }
+  }
+</script>
+</body>
+</html>

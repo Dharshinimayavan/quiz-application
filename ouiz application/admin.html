@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>QuizApp – Admin Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--primary:#4f46e5;--primary-dark:#3730a3;--primary-light:#818cf8;--accent:#06b6d4;--success:#10b981;--warning:#f59e0b;--danger:#ef4444;--dark:#0f172a;--text:#1e293b;--muted:#64748b;--border:#e2e8f0;--light:#f8fafc;--sidebar-w:270px;}
+    html,body{height:100%;font-family:'Poppins',sans-serif;background:var(--light);overflow-x:hidden;}
+
+    /* ═══ SIDEBAR (Admin red accent) ═══ */
+    .sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:linear-gradient(160deg,#0f172a 0%,#1e1b4b 55%,#3b0764 100%);display:flex;flex-direction:column;z-index:100;box-shadow:4px 0 30px rgba(0,0,0,.3);transition:transform .3s ease;}
+    .sidebar.collapsed{transform:translateX(calc(-1 * var(--sidebar-w)));}
+    .sb-brand{display:flex;align-items:center;gap:12px;padding:24px 20px 20px;border-bottom:1px solid rgba(255,255,255,.08);}
+    .sb-logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#dc2626,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:22px;}
+    .sb-brand-name{font-size:20px;font-weight:800;color:#fff;}
+    .sb-brand-name span{color:#c4b5fd;}
+    .sb-user{display:flex;align-items:center;gap:12px;padding:16px 20px;margin:12px 12px 0;background:rgba(255,255,255,.06);border-radius:14px;border:1px solid rgba(255,255,255,.08);}
+    .sb-avatar{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#dc2626,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#fff;flex-shrink:0;}
+    .sb-uname{font-size:14px;font-weight:600;color:#fff;}
+    .sb-urole{font-size:11px;color:rgba(255,255,255,.5);}
+    .sb-nav{flex:1;padding:16px 12px;overflow-y:auto;}
+    .sb-section-label{font-size:10px;font-weight:700;letter-spacing:1.5px;color:rgba(255,255,255,.35);text-transform:uppercase;padding:0 8px;margin:16px 0 8px;}
+    .sb-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;color:rgba(255,255,255,.65);font-size:14px;font-weight:500;text-decoration:none;cursor:pointer;transition:all .2s;margin-bottom:2px;}
+    .sb-item:hover{background:rgba(255,255,255,.08);color:#fff;}
+    .sb-item.active{background:linear-gradient(135deg,rgba(220,38,38,.5),rgba(124,58,237,.4));color:#fff;box-shadow:0 4px 14px rgba(220,38,38,.2);}
+    .sb-item i{width:18px;text-align:center;font-size:15px;}
+    .sb-badge{margin-left:auto;background:var(--danger);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;}
+    .sb-footer{padding:16px 12px;border-top:1px solid rgba(255,255,255,.08);}
+    .sb-logout{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;color:rgba(255,255,255,.6);font-size:14px;font-weight:500;cursor:pointer;transition:all .2s;background:none;border:none;width:100%;font-family:'Poppins',sans-serif;}
+    .sb-logout:hover{background:rgba(239,68,68,.15);color:#fca5a5;}
+
+    /* ═══ TOPBAR ═══ */
+    .topbar{position:fixed;top:0;left:var(--sidebar-w);right:0;height:68px;background:rgba(255,255,255,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;z-index:99;box-shadow:0 2px 20px rgba(0,0,0,.06);transition:left .3s;}
+    .topbar-left{display:flex;align-items:center;gap:14px;}
+    .burger{background:none;border:none;cursor:pointer;font-size:20px;color:var(--muted);padding:4px;transition:color .2s;}
+    .burger:hover{color:var(--primary);}
+    .topbar-right{display:flex;align-items:center;gap:12px;}
+    .top-user{display:flex;align-items:center;gap:10px;background:var(--light);border:1px solid var(--border);border-radius:12px;padding:7px 14px 7px 7px;cursor:pointer;transition:all .2s;}
+    .top-user:hover{border-color:var(--primary);}
+    .top-avatar{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#dc2626,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;}
+    .top-uname{font-size:13px;font-weight:600;color:var(--text);}
+    .admin-chip{background:#fee2e2;color:#991b1b;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;}
+
+    /* ═══ MAIN ═══ */
+    .main{margin-left:var(--sidebar-w);padding-top:68px;min-height:100vh;transition:margin-left .3s;}
+    .content{padding:28px;}
+    .sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;}
+    .sb-overlay.show{display:block;}
+
+    /* ═══ WELCOME BANNER ═══ */
+    .welcome-banner{background:linear-gradient(135deg,#3b0764 0%,#1e1b4b 50%,#0f172a 100%);border-radius:20px;padding:28px 32px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;margin-bottom:24px;position:relative;overflow:hidden;}
+    .welcome-banner::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03)1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03)1px,transparent 1px);background-size:40px 40px;}
+    .wb-text{position:relative;z-index:1;}
+    .wb-text h2{font-size:24px;font-weight:800;color:#fff;margin-bottom:6px;}
+    .wb-text p{font-size:14px;color:rgba(255,255,255,.75);}
+    .wb-actions{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1;}
+    .btn-wb{padding:10px 22px;border-radius:12px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px;text-decoration:none;cursor:pointer;transition:all .2s;font-family:'Poppins',sans-serif;border:none;}
+    .btn-wb-solid{background:#fff;color:var(--primary);}
+    .btn-wb-solid:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.15);color:var(--primary-dark);}
+    .btn-wb-outline{background:rgba(255,255,255,.15);color:#fff;border:2px solid rgba(255,255,255,.4)!important;}
+    .btn-wb-outline:hover{background:rgba(255,255,255,.25);color:#fff;}
+
+    /* ═══ STAT CARDS ═══ */
+    .stat-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px;margin-bottom:28px;}
+    .stat-card{background:#fff;border-radius:18px;padding:22px 20px;border:1px solid var(--border);display:flex;align-items:center;gap:16px;transition:all .3s;position:relative;overflow:hidden;}
+    .stat-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;}
+    .stat-card:nth-child(1)::after{background:linear-gradient(90deg,var(--primary),var(--primary-light));}
+    .stat-card:nth-child(2)::after{background:linear-gradient(90deg,var(--success),#34d399);}
+    .stat-card:nth-child(3)::after{background:linear-gradient(90deg,var(--warning),#fbbf24);}
+    .stat-card:nth-child(4)::after{background:linear-gradient(90deg,var(--danger),#f87171);}
+    .stat-card:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(0,0,0,.08);}
+    .stat-icon{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;}
+    .stat-val{font-size:26px;font-weight:800;color:var(--dark);line-height:1;}
+    .stat-label{font-size:13px;color:var(--muted);margin-top:3px;}
+
+    /* ═══ TABS ═══ */
+    .tab-bar{display:flex;gap:4px;background:#fff;border:1px solid var(--border);border-radius:14px;padding:6px;margin-bottom:20px;overflow-x:auto;}
+    .tab-btn{padding:10px 20px;border-radius:10px;border:none;background:transparent;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;font-family:'Poppins',sans-serif;transition:all .2s;white-space:nowrap;display:flex;align-items:center;gap:8px;}
+    .tab-btn:hover{color:var(--text);background:var(--light);}
+    .tab-btn.active{background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;box-shadow:0 4px 14px rgba(79,70,229,.3);}
+
+    /* ═══ TABLE CARD ═══ */
+    .table-card{background:#fff;border-radius:18px;border:1px solid var(--border);overflow:hidden;}
+    .tc-header{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:12px;}
+    .tc-header h4{font-size:16px;font-weight:700;color:var(--dark);}
+    .tc-actions{display:flex;gap:10px;flex-wrap:wrap;}
+    .btn-add{padding:9px 18px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;border:none;font-size:13px;font-weight:700;cursor:pointer;font-family:'Poppins',sans-serif;transition:all .2s;display:flex;align-items:center;gap:7px;}
+    .btn-add:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(79,70,229,.4);}
+    .btn-search{display:flex;align-items:center;gap:8px;padding:9px 14px;background:var(--light);border:1px solid var(--border);border-radius:10px;font-size:13px;color:var(--muted);}
+    .search-inp{border:none;background:transparent;outline:none;font-family:'Poppins',sans-serif;font-size:13px;width:160px;color:var(--text);}
+    table{width:100%;border-collapse:collapse;}
+    thead th{background:var(--light);padding:13px 18px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);}
+    tbody td{padding:14px 18px;font-size:14px;color:var(--text);border-bottom:1px solid var(--light);vertical-align:middle;}
+    tbody tr:last-child td{border-bottom:none;}
+    tbody tr:hover{background:#fafafa;}
+
+    .btn-tbl{padding:6px 12px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:'Poppins',sans-serif;transition:all .2s;display:inline-flex;align-items:center;gap:5px;}
+    .btn-edit{background:#ede9fe;color:#6d28d9;}
+    .btn-edit:hover{background:#ddd6fe;}
+    .btn-del{background:#fee2e2;color:#991b1b;}
+    .btn-del:hover{background:#fecaca;}
+    .btn-view{background:#d1fae5;color:#065f46;}
+    .btn-view:hover{background:#a7f3d0;}
+    .btn-q{background:#cffafe;color:#0e7490;}
+    .btn-q:hover{background:#a5f3fc;}
+
+    /* Role badge */
+    .role-admin{background:#fee2e2;color:#991b1b;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;}
+    .role-user {background:#d1fae5;color:#065f46;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;}
+    .pass-badge,.fail-badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;}
+    .pass-badge{background:#d1fae5;color:#065f46;}
+    .fail-badge{background:#fee2e2;color:#991b1b;}
+
+    /* ═══ MODAL ═══ */
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:200;align-items:center;justify-content:center;padding:20px;overflow-y:auto;}
+    .modal-overlay.show{display:flex;}
+    .modal-box{background:#fff;border-radius:24px;max-width:520px;width:100%;box-shadow:0 30px 70px rgba(0,0,0,.25);animation:mIn .3s cubic-bezier(.22,1,.36,1);}
+    @keyframes mIn{from{opacity:0;transform:scale(.94);}to{opacity:1;transform:scale(1);}}
+    .modal-head{display:flex;justify-content:space-between;align-items:center;padding:24px 28px 0;}
+    .modal-head h4{font-size:20px;font-weight:800;color:var(--dark);}
+    .modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted);padding:4px;}
+    .modal-close:hover{color:var(--danger);}
+    .modal-body{padding:20px 28px 28px;}
+    .fgroup{margin-bottom:16px;}
+    .flabel{display:block;font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px;}
+    .finput{width:100%;padding:11px 14px;border:2px solid var(--border);border-radius:10px;font-size:14px;font-family:'Poppins',sans-serif;color:var(--text);outline:none;transition:all .2s;background:#fafafa;}
+    .finput:focus{border-color:var(--primary);background:#fff;box-shadow:0 0 0 4px rgba(79,70,229,.08);}
+    .frow{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+    .btn-modal-save{width:100%;padding:13px;border-radius:12px;border:none;background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;font-weight:700;font-size:15px;cursor:pointer;font-family:'Poppins',sans-serif;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px;}
+    .btn-modal-save:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(79,70,229,.4);}
+    .alert-modal{display:none;padding:10px 14px;border-radius:10px;font-size:13px;margin-bottom:14px;}
+    .alert-modal.show{display:block;}
+    .alert-modal.err{background:#fee2e2;color:#991b1b;border:1px solid #fecaca;}
+    .alert-modal.suc{background:#d1fae5;color:#065f46;border:1px solid #bbf7d0;}
+
+    /* Delete confirm */
+    .delete-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:300;align-items:center;justify-content:center;padding:20px;}
+    .delete-overlay.show{display:flex;}
+    .delete-box{background:#fff;border-radius:20px;max-width:400px;width:100%;padding:32px;text-align:center;box-shadow:0 30px 60px rgba(0,0,0,.2);}
+    .del-icon{font-size:48px;margin-bottom:14px;}
+    .del-title{font-size:20px;font-weight:800;color:var(--dark);margin-bottom:6px;}
+    .del-msg{font-size:14px;color:var(--muted);margin-bottom:22px;line-height:1.6;}
+    .del-btns{display:flex;gap:10px;}
+    .del-cancel{flex:1;padding:12px;border-radius:12px;border:2px solid var(--border);background:#fff;color:var(--muted);font-weight:600;font-size:14px;cursor:pointer;font-family:'Poppins',sans-serif;}
+    .del-confirm{flex:1;padding:12px;border-radius:12px;border:none;background:var(--danger);color:#fff;font-weight:700;font-size:14px;cursor:pointer;font-family:'Poppins',sans-serif;transition:all .2s;}
+    .del-confirm:hover{background:#dc2626;transform:translateY(-1px);}
+
+    @media(max-width:991px){.sidebar{transform:translateX(calc(-1 * var(--sidebar-w)));}.sidebar.open{transform:translateX(0);}.topbar{left:0!important;}.main{margin-left:0!important;}}
+    @media(max-width:576px){.content{padding:16px;}.frow{grid-template-columns:1fr;}.tab-btn{padding:8px 12px;font-size:12px;}}
+  </style>
+</head>
+<body>
+
+<div class="sb-overlay" id="sbOverlay" onclick="toggleSidebar()"></div>
+
+<!-- DELETE CONFIRM -->
+<div class="delete-overlay" id="deleteOverlay">
+  <div class="delete-box">
+    <div class="del-icon">🗑️</div>
+    <div class="del-title" id="delTitle">Delete Quiz?</div>
+    <div class="del-msg" id="delMsg">This action cannot be undone.</div>
+    <div class="del-btns">
+      <button class="del-cancel" onclick="document.getElementById('deleteOverlay').classList.remove('show')">Cancel</button>
+      <button class="del-confirm" id="delConfirmBtn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ MODAL -->
+<div class="modal-overlay" id="quizModal" onclick="closeModal('quizModal',event)">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h4 id="quizModalTitle">Add Quiz</h4>
+      <button class="modal-close" onclick="document.getElementById('quizModal').classList.remove('show')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="alert-modal" id="quizModalAlert"></div>
+      <div class="fgroup">
+        <label class="flabel">Quiz Title *</label>
+        <input type="text" class="finput" id="qmTitle" placeholder="e.g. Java Basics"/>
+      </div>
+      <div class="fgroup">
+        <label class="flabel">Description</label>
+        <textarea class="finput" id="qmDesc" rows="2" placeholder="Brief description..." style="resize:vertical"></textarea>
+      </div>
+      <div class="frow">
+        <div class="fgroup">
+          <label class="flabel">Duration (minutes) *</label>
+          <input type="number" class="finput" id="qmDuration" placeholder="e.g. 15" min="1"/>
+        </div>
+        <div class="fgroup">
+          <label class="flabel">Difficulty</label>
+          <select class="finput" id="qmDiff">
+            <option value="easy">🟢 Easy</option>
+            <option value="medium">🟡 Medium</option>
+            <option value="hard">🔴 Hard</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-modal-save" onclick="saveQuiz()">
+        <i class="fa fa-save"></i> <span id="quizSaveTxt">Save Quiz</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- QUESTION MODAL -->
+<div class="modal-overlay" id="questionModal" onclick="closeModal('questionModal',event)">
+  <div class="modal-box" style="max-width:600px">
+    <div class="modal-head">
+      <h4 id="quesModalTitle">Add Question</h4>
+      <button class="modal-close" onclick="document.getElementById('questionModal').classList.remove('show')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="alert-modal" id="quesModalAlert"></div>
+      <div class="fgroup">
+        <label class="flabel">Quiz *</label>
+        <select class="finput" id="qmQuizId"></select>
+      </div>
+      <div class="fgroup">
+        <label class="flabel">Question Text *</label>
+        <textarea class="finput" id="qmQText" rows="2" placeholder="Enter question..." style="resize:vertical"></textarea>
+      </div>
+      <div class="frow">
+        <div class="fgroup"><label class="flabel">Option A *</label><input type="text" class="finput" id="qmOA" placeholder="Option A"/></div>
+        <div class="fgroup"><label class="flabel">Option B *</label><input type="text" class="finput" id="qmOB" placeholder="Option B"/></div>
+        <div class="fgroup"><label class="flabel">Option C *</label><input type="text" class="finput" id="qmOC" placeholder="Option C"/></div>
+        <div class="fgroup"><label class="flabel">Option D *</label><input type="text" class="finput" id="qmOD" placeholder="Option D"/></div>
+      </div>
+      <div class="fgroup">
+        <label class="flabel">Correct Answer *</label>
+        <select class="finput" id="qmCorrect">
+          <option value="A">A</option><option value="B">B</option>
+          <option value="C">C</option><option value="D">D</option>
+        </select>
+      </div>
+      <button class="btn-modal-save" onclick="saveQuestion()">
+        <i class="fa fa-save"></i> <span id="quesSaveTxt">Save Question</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+  <div class="sb-brand">
+    <div class="sb-logo">🛡️</div>
+    <span class="sb-brand-name">Quiz<span>App</span></span>
+  </div>
+  <div class="sb-user">
+    <div class="sb-avatar" id="sbAvatar">A</div>
+    <div><div class="sb-uname" id="sbName">Admin User</div><div class="sb-urole">🔴 Administrator</div></div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section-label">Admin Panel</div>
+    <a href="#" onclick="showTab('overview')" class="sb-item active" id="navOverview"><i class="fa fa-gauge"></i> Overview</a>
+    <a href="#" onclick="showTab('quizzes')" class="sb-item" id="navQuizzes"><i class="fa fa-layer-group"></i> Manage Quizzes</a>
+    <a href="#" onclick="showTab('questions')" class="sb-item" id="navQuestions"><i class="fa fa-circle-question"></i> Manage Questions</a>
+    <a href="#" onclick="showTab('users')" class="sb-item" id="navUsers"><i class="fa fa-users"></i> Users<span class="sb-badge" id="navUserBadge">2</span></a>
+    <a href="#" onclick="showTab('results')" class="sb-item" id="navResults"><i class="fa fa-chart-bar"></i> Results</a>
+    <div class="sb-section-label">Site</div>
+    <a href="home.html" class="sb-item"><i class="fa fa-house"></i> View Site</a>
+  </nav>
+  <div class="sb-footer">
+    <button class="sb-logout" onclick="logout()"><i class="fa fa-right-from-bracket"></i> Logout</button>
+  </div>
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar" id="topbar">
+  <div class="topbar-left">
+    <button class="burger" onclick="toggleSidebar()"><i class="fa fa-bars"></i></button>
+    <span style="font-size:18px;font-weight:700;color:var(--dark)" id="topTitle">Admin Dashboard</span>
+  </div>
+  <div class="topbar-right">
+    <span class="admin-chip">ADMIN</span>
+    <div class="top-user">
+      <div class="top-avatar" id="topAvatar">A</div>
+      <span class="top-uname" id="topName">Admin User</span>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main" id="main">
+  <div class="content">
+
+    <!-- Welcome -->
+    <div class="welcome-banner">
+      <div class="wb-text">
+        <h2>Admin Dashboard 🛠️</h2>
+        <p>Manage quizzes, questions, users, and view all results from one place.</p>
+      </div>
+      <div class="wb-actions">
+        <button class="btn-wb btn-wb-solid" onclick="openAddQuiz()"><i class="fa fa-plus"></i> New Quiz</button>
+        <button class="btn-wb btn-wb-outline" onclick="openAddQuestion()"><i class="fa fa-circle-plus"></i> New Question</button>
+      </div>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="stat-cards">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#ede9fe">📋</div>
+        <div><div class="stat-val" id="stQuizzes">4</div><div class="stat-label">Total Quizzes</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#d1fae5">❓</div>
+        <div><div class="stat-val" id="stQuestions">20</div><div class="stat-label">Total Questions</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#fef3c7">👥</div>
+        <div><div class="stat-val" id="stUsers">2</div><div class="stat-label">Registered Users</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#fee2e2">📊</div>
+        <div><div class="stat-val" id="stAttempts">0</div><div class="stat-label">Total Attempts</div></div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tab-bar">
+      <button class="tab-btn active" id="tabOverview" onclick="showTab('overview')"><i class="fa fa-gauge"></i> Overview</button>
+      <button class="tab-btn" id="tabQuizzes"   onclick="showTab('quizzes')"><i class="fa fa-layer-group"></i> Quizzes</button>
+      <button class="tab-btn" id="tabQuestions" onclick="showTab('questions')"><i class="fa fa-circle-question"></i> Questions</button>
+      <button class="tab-btn" id="tabUsers"     onclick="showTab('users')"><i class="fa fa-users"></i> Users</button>
+      <button class="tab-btn" id="tabResults"   onclick="showTab('results')"><i class="fa fa-chart-bar"></i> Results</button>
+    </div>
+
+    <!-- TAB CONTENT -->
+
+    <!-- OVERVIEW -->
+    <div id="paneOverview">
+      <div class="row g-4">
+        <div class="col-lg-7">
+          <div class="table-card">
+            <div class="tc-header"><h4>📋 Recent Quizzes</h4><button class="btn-add" onclick="openAddQuiz()"><i class="fa fa-plus"></i> Add Quiz</button></div>
+            <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Title</th><th>Duration</th><th>Questions</th><th>Actions</th></tr></thead><tbody id="ovQuizBody"></tbody></table></div>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="table-card">
+            <div class="tc-header"><h4>👥 Registered Users</h4></div>
+            <div style="overflow-x:auto"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead><tbody id="ovUserBody"></tbody></table></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUIZZES -->
+    <div id="paneQuizzes" style="display:none">
+      <div class="table-card">
+        <div class="tc-header">
+          <h4>📋 All Quizzes</h4>
+          <div class="tc-actions">
+            <div class="btn-search"><i class="fa fa-search" style="color:var(--muted)"></i><input class="search-inp" placeholder="Search quizzes..." oninput="renderQuizTable(this.value)" id="quizSearchInp"/></div>
+            <button class="btn-add" onclick="openAddQuiz()"><i class="fa fa-plus"></i> Add Quiz</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Title</th><th>Description</th><th>Duration</th><th>Questions</th><th>Created</th><th>Actions</th></tr></thead><tbody id="quizTableBody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- QUESTIONS -->
+    <div id="paneQuestions" style="display:none">
+      <div class="table-card">
+        <div class="tc-header">
+          <h4>❓ All Questions</h4>
+          <div class="tc-actions">
+            <div class="btn-search"><i class="fa fa-search" style="color:var(--muted)"></i><input class="search-inp" placeholder="Search questions..." oninput="renderQuesTable(this.value)" id="quesSearchInp"/></div>
+            <button class="btn-add" onclick="openAddQuestion()"><i class="fa fa-plus"></i> Add Question</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Quiz</th><th>Question</th><th>Options</th><th>Answer</th><th>Actions</th></tr></thead><tbody id="quesTableBody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div id="paneUsers" style="display:none">
+      <div class="table-card">
+        <div class="tc-header"><h4>👥 All Users</h4></div>
+        <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th>Attempts</th></tr></thead><tbody id="userTableBody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div id="paneResults" style="display:none">
+      <div class="table-card">
+        <div class="tc-header"><h4>📊 All Results</h4></div>
+        <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>User</th><th>Quiz</th><th>Score</th><th>%</th><th>Date</th><th>Status</th></tr></thead><tbody id="resultsTableBody"></tbody></table></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  /* ── Auth guard ── */
+  const token = localStorage.getItem('token');
+  const role  = localStorage.getItem('role');
+  const name  = localStorage.getItem('name') || 'Admin';
+  if (!token) window.location.href = 'login.html';
+  if (role !== 'ADMIN') window.location.href = 'dashboard.html';
+
+  const initial = name.charAt(0).toUpperCase();
+  document.getElementById('sbName').textContent    = name;
+  document.getElementById('sbAvatar').textContent  = initial;
+  document.getElementById('topName').textContent   = name;
+  document.getElementById('topAvatar').textContent = initial;
+
+  /* ── Sidebar ── */
+  function toggleSidebar() {
+    const sb=document.getElementById('sidebar'),ov=document.getElementById('sbOverlay');
+    if (window.innerWidth>=992){sb.classList.toggle('collapsed');const c=sb.classList.contains('collapsed');document.getElementById('main').style.marginLeft=c?'0':'var(--sidebar-w)';document.getElementById('topbar').style.left=c?'0':'var(--sidebar-w)';}
+    else{sb.classList.toggle('open');ov.classList.toggle('show');}
+  }
+
+  /* ── Data stores ── */
+  let quizzes = [
+    { id:1, title:'Java Basics', desc:'Core Java, OOP, data types.', duration:15, diff:'easy', questions:5, created:'2024-01-01' },
+    { id:2, title:'Spring Boot Quiz', desc:'REST APIs, Security, JPA.', duration:20, diff:'medium', questions:5, created:'2024-01-02' },
+    { id:3, title:'Data Structures', desc:'Stacks, trees, sorting algos.', duration:25, diff:'hard', questions:5, created:'2024-01-03' },
+    { id:4, title:'Web Development', desc:'HTML, CSS, JavaScript basics.', duration:10, diff:'easy', questions:5, created:'2024-01-04' },
+  ];
+  let questions = [
+    { id:1, quizId:1, text:'Which keyword is used to create a class in Java?', optA:'class', optB:'Class', optC:'define', optD:'struct', correct:'A' },
+    { id:2, quizId:1, text:'What is the default value of an int in Java?', optA:'1', optB:'null', optC:'0', optD:'undefined', correct:'C' },
+    { id:3, quizId:2, text:'Which annotation marks a Spring Boot application?', optA:'@SpringApplication', optB:'@SpringBootApplication', optC:'@EnableBoot', optD:'@SpringConfig', correct:'B' },
+    { id:4, quizId:3, text:'Which data structure uses LIFO order?', optA:'Queue', optB:'Stack', optC:'Array', optD:'LinkedList', correct:'B' },
+    { id:5, quizId:4, text:'What does HTML stand for?', optA:'Hyper Text Markup Language', optB:'High Tech Modern Language', optC:'Hyper Transfer Markup Language', optD:'Home Tool Markup Language', correct:'A' },
+  ];
+  const users = [
+    { id:1, name:'Admin User', email:'admin@gmail.com', role:'ADMIN' },
+    { id:2, name:'John Doe',   email:'user@gmail.com',  role:'USER' },
+  ];
+  const results = JSON.parse(localStorage.getItem('quiz_results')||'[]');
+
+  let editingQuizId = null;
+  let editingQuesId = null;
+  let deleteCb      = null;
+
+  /* ── Update stats ── */
+  function updateStats() {
+    document.getElementById('stQuizzes').textContent   = quizzes.length;
+    document.getElementById('stQuestions').textContent = questions.length;
+    document.getElementById('stUsers').textContent     = users.length;
+    document.getElementById('stAttempts').textContent  = results.length;
+    document.getElementById('navUserBadge').textContent= users.length;
+  }
+
+  /* ── Tabs ── */
+  function showTab(tab) {
+    const panes = ['Overview','Quizzes','Questions','Users','Results'];
+    panes.forEach(p => { document.getElementById('pane'+p).style.display='none'; document.getElementById('tab'+p).classList.remove('active'); });
+    document.getElementById('pane'+tab.charAt(0).toUpperCase()+tab.slice(1)).style.display='block';
+    document.getElementById('tab'+tab.charAt(0).toUpperCase()+tab.slice(1)).classList.add('active');
+    document.getElementById('topTitle').textContent = 'Admin – '+tab.charAt(0).toUpperCase()+tab.slice(1);
+    // Update sidebar
+    ['Overview','Quizzes','Questions','Users','Results'].forEach(t=>{
+      const el=document.getElementById('nav'+t);
+      if(el)el.classList.remove('active');
+    });
+    const nav=document.getElementById('nav'+tab.charAt(0).toUpperCase()+tab.slice(1));
+    if(nav)nav.classList.add('active');
+    renderAll();
+  }
+
+  /* ── Render helpers ── */
+  function renderAll() {
+    renderOverview();
+    renderQuizTable();
+    renderQuesTable();
+    renderUserTable();
+    renderResultsTable();
+    updateStats();
+  }
+
+  function renderOverview() {
+    // overview quizzes
+    document.getElementById('ovQuizBody').innerHTML = quizzes.map((q,i)=>`
+      <tr>
+        <td>${i+1}</td>
+        <td><strong>${q.title}</strong></td>
+        <td>${q.duration} min</td>
+        <td><span style="background:#ede9fe;color:#6d28d9;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px">${q.questions}</span></td>
+        <td><div style="display:flex;gap:6px">
+          <button class="btn-tbl btn-edit" onclick="openEditQuiz(${q.id})"><i class="fa fa-pen"></i></button>
+          <button class="btn-tbl btn-del" onclick="confirmDelete('quiz',${q.id},'${q.title}')"><i class="fa fa-trash"></i></button>
+        </div></td>
+      </tr>`).join('');
+    document.getElementById('ovUserBody').innerHTML = users.map(u=>`
+      <tr><td><strong>${u.name}</strong></td><td style="font-size:13px;color:var(--muted)">${u.email}</td>
+      <td><span class="${u.role==='ADMIN'?'role-admin':'role-user'}">${u.role}</span></td></tr>`).join('');
+  }
+
+  function renderQuizTable(search='') {
+    const s = search.toLowerCase();
+    const filtered = quizzes.filter(q => !s || q.title.toLowerCase().includes(s));
+    document.getElementById('quizTableBody').innerHTML = filtered.length
+      ? filtered.map((q,i)=>`
+        <tr>
+          <td>${i+1}</td><td><strong>${q.title}</strong></td>
+          <td style="color:var(--muted);font-size:13px;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${q.desc}</td>
+          <td>${q.duration} min</td>
+          <td><span style="background:#ede9fe;color:#6d28d9;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px">${q.questions}</span></td>
+          <td style="font-size:12px;color:var(--muted)">${q.created}</td>
+          <td><div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn-tbl btn-q" onclick="showQuesForQuiz(${q.id})"><i class="fa fa-circle-question"></i> Questions</button>
+            <button class="btn-tbl btn-edit" onclick="openEditQuiz(${q.id})"><i class="fa fa-pen"></i> Edit</button>
+            <button class="btn-tbl btn-del" onclick="confirmDelete('quiz',${q.id},'${q.title}')"><i class="fa fa-trash"></i> Delete</button>
+          </div></td>
+        </tr>`).join('')
+      : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:28px">No quizzes found.</td></tr>';
+  }
+
+  function renderQuesTable(search='') {
+    const s = search.toLowerCase();
+    const filtered = questions.filter(q => !s || q.text.toLowerCase().includes(s));
+    document.getElementById('quesTableBody').innerHTML = filtered.length
+      ? filtered.map((q,i)=>{
+          const quiz = quizzes.find(qz=>qz.id===q.quizId);
+          return `<tr>
+            <td>${i+1}</td>
+            <td><span style="background:#ede9fe;color:#6d28d9;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px">${quiz?.title||'—'}</span></td>
+            <td style="max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${q.text}</td>
+            <td style="font-size:12px;color:var(--muted)">A:${q.optA} / B:${q.optB}</td>
+            <td><span style="background:#d1fae5;color:#065f46;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px">${q.correct}</span></td>
+            <td><div style="display:flex;gap:6px">
+              <button class="btn-tbl btn-edit" onclick="openEditQuestion(${q.id})"><i class="fa fa-pen"></i> Edit</button>
+              <button class="btn-tbl btn-del" onclick="confirmDelete('question',${q.id},'question')"><i class="fa fa-trash"></i></button>
+            </div></td>
+          </tr>`;}).join('')
+      : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:28px">No questions found.</td></tr>';
+  }
+
+  function renderUserTable() {
+    document.getElementById('userTableBody').innerHTML = users.map((u,i)=>`
+      <tr>
+        <td>${i+1}</td><td><strong>${u.name}</strong></td><td style="color:var(--muted);font-size:13px">${u.email}</td>
+        <td><span class="${u.role==='ADMIN'?'role-admin':'role-user'}">${u.role}</span></td>
+        <td>${results.filter(r=>r.quizTitle).length}</td>
+      </tr>`).join('');
+  }
+
+  function renderResultsTable() {
+    if (!results.length) {
+      document.getElementById('resultsTableBody').innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:28px">No quiz attempts yet.</td></tr>';
+      return;
+    }
+    document.getElementById('resultsTableBody').innerHTML = results.map((r,i)=>{
+      const pct = Math.round(r.score/r.total*100);
+      const pass = pct>=60;
+      return `<tr>
+        <td>${i+1}</td>
+        <td>${localStorage.getItem('name')||'User'}</td>
+        <td><strong>${r.quizTitle}</strong></td>
+        <td>${r.score}/${r.total}</td>
+        <td>${pct}%</td>
+        <td style="font-size:12px;color:var(--muted)">${new Date(r.date).toLocaleDateString()}</td>
+        <td><span class="${pass?'pass-badge':'fail-badge'}">${pass?'PASSED':'FAILED'}</span></td>
+      </tr>`;}).join('');
+  }
+
+  /* ── Quiz CRUD ── */
+  function openAddQuiz() {
+    editingQuizId = null;
+    document.getElementById('quizModalTitle').textContent = '➕ Add New Quiz';
+    document.getElementById('quizSaveTxt').textContent    = 'Save Quiz';
+    document.getElementById('qmTitle').value    = '';
+    document.getElementById('qmDesc').value     = '';
+    document.getElementById('qmDuration').value = '';
+    document.getElementById('quizModalAlert').className   = 'alert-modal';
+    document.getElementById('quizModal').classList.add('show');
+  }
+  function openEditQuiz(id) {
+    editingQuizId = id;
+    const q = quizzes.find(x=>x.id===id);
+    document.getElementById('quizModalTitle').textContent = '✏️ Edit Quiz';
+    document.getElementById('quizSaveTxt').textContent    = 'Update Quiz';
+    document.getElementById('qmTitle').value    = q.title;
+    document.getElementById('qmDesc').value     = q.desc;
+    document.getElementById('qmDuration').value = q.duration;
+    document.getElementById('qmDiff').value     = q.diff;
+    document.getElementById('quizModalAlert').className = 'alert-modal';
+    document.getElementById('quizModal').classList.add('show');
+    showTab('quizzes');
+  }
+  function saveQuiz() {
+    const title = document.getElementById('qmTitle').value.trim();
+    const dur   = document.getElementById('qmDuration').value;
+    const alert = document.getElementById('quizModalAlert');
+    if (!title) { alert.className='alert-modal show err'; alert.textContent='Title is required.'; return; }
+    if (!dur || dur<1) { alert.className='alert-modal show err'; alert.textContent='Valid duration required.'; return; }
+    if (editingQuizId) {
+      const q = quizzes.find(x=>x.id===editingQuizId);
+      q.title    = title;
+      q.desc     = document.getElementById('qmDesc').value.trim();
+      q.duration = parseInt(dur);
+      q.diff     = document.getElementById('qmDiff').value;
+    } else {
+      quizzes.push({ id:Date.now(), title, desc:document.getElementById('qmDesc').value.trim(), duration:parseInt(dur), diff:document.getElementById('qmDiff').value, questions:0, created:new Date().toISOString().split('T')[0] });
+    }
+    document.getElementById('quizModal').classList.remove('show');
+    renderAll();
+  }
+
+  /* ── Question CRUD ── */
+  function populateQuizSelect(selectedId) {
+    document.getElementById('qmQuizId').innerHTML = quizzes.map(q=>`<option value="${q.id}" ${q.id===selectedId?'selected':''}>${q.title}</option>`).join('');
+  }
+  function openAddQuestion() {
+    editingQuesId = null;
+    document.getElementById('quesModalTitle').textContent = '➕ Add Question';
+    document.getElementById('quesSaveTxt').textContent    = 'Save Question';
+    ['qmQText','qmOA','qmOB','qmOC','qmOD'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('qmCorrect').value = 'A';
+    document.getElementById('quesModalAlert').className = 'alert-modal';
+    populateQuizSelect(quizzes[0]?.id);
+    document.getElementById('questionModal').classList.add('show');
+  }
+  function openEditQuestion(id) {
+    editingQuesId = id;
+    const q = questions.find(x=>x.id===id);
+    document.getElementById('quesModalTitle').textContent = '✏️ Edit Question';
+    document.getElementById('quesSaveTxt').textContent    = 'Update Question';
+    document.getElementById('qmQText').value = q.text;
+    document.getElementById('qmOA').value    = q.optA;
+    document.getElementById('qmOB').value    = q.optB;
+    document.getElementById('qmOC').value    = q.optC;
+    document.getElementById('qmOD').value    = q.optD;
+    document.getElementById('qmCorrect').value = q.correct;
+    document.getElementById('quesModalAlert').className = 'alert-modal';
+    populateQuizSelect(q.quizId);
+    document.getElementById('questionModal').classList.add('show');
+    showTab('questions');
+  }
+  function saveQuestion() {
+    const text = document.getElementById('qmQText').value.trim();
+    const alert = document.getElementById('quesModalAlert');
+    if (!text) { alert.className='alert-modal show err'; alert.textContent='Question text is required.'; return; }
+    if (!['qmOA','qmOB','qmOC','qmOD'].every(id=>document.getElementById(id).value.trim())) {
+      alert.className='alert-modal show err'; alert.textContent='All 4 options are required.'; return;
+    }
+    const entry = {
+      quizId:  parseInt(document.getElementById('qmQuizId').value),
+      text,
+      optA:    document.getElementById('qmOA').value.trim(),
+      optB:    document.getElementById('qmOB').value.trim(),
+      optC:    document.getElementById('qmOC').value.trim(),
+      optD:    document.getElementById('qmOD').value.trim(),
+      correct: document.getElementById('qmCorrect').value,
+    };
+    if (editingQuesId) {
+      const q = questions.find(x=>x.id===editingQuesId);
+      Object.assign(q, entry);
+    } else {
+      questions.push({ id:Date.now(), ...entry });
+      const quiz = quizzes.find(q=>q.id===entry.quizId);
+      if (quiz) quiz.questions++;
+    }
+    document.getElementById('questionModal').classList.remove('show');
+    renderAll();
+  }
+
+  /* ── Show questions filtered by quiz ── */
+  function showQuesForQuiz(quizId) {
+    showTab('questions');
+    const q = quizzes.find(x=>x.id===quizId);
+    document.getElementById('quesSearchInp').value = q?.title || '';
+    renderQuesTable(q?.title || '');
+  }
+
+  /* ── Delete ── */
+  function confirmDelete(type, id, label) {
+    document.getElementById('delTitle').textContent = 'Delete '+type.charAt(0).toUpperCase()+type.slice(1)+'?';
+    document.getElementById('delMsg').textContent   = 'Are you sure you want to delete "'+label+'"? This cannot be undone.';
+    document.getElementById('delConfirmBtn').onclick = () => {
+      if (type==='quiz') {
+        quizzes    = quizzes.filter(q=>q.id!==id);
+        questions  = questions.filter(q=>q.quizId!==id);
+      } else {
+        questions  = questions.filter(q=>q.id!==id);
+      }
+      document.getElementById('deleteOverlay').classList.remove('show');
+      renderAll();
+    };
+    document.getElementById('deleteOverlay').classList.add('show');
+  }
+
+  /* ── Modal close on backdrop ── */
+  function closeModal(id, e) {
+    if (e.target.id===id) document.getElementById(id).classList.remove('show');
+  }
+
+  /* ── Logout ── */
+  function logout() {
+    localStorage.clear();
+    window.location.href = 'login.html';
+  }
+
+  /* ── Init ── */
+  renderAll();
+</script>
+</body>
+</html>

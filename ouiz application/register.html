@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>QuizApp – Register</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+
+  <style>
+    /* ═══════════════ RESET & ROOT ═══════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary:        #4f46e5;
+      --primary-dark:   #3730a3;
+      --primary-light:  #818cf8;
+      --accent:         #06b6d4;
+      --success:        #10b981;
+      --danger:         #ef4444;
+      --warning:        #f59e0b;
+      --dark:           #0f172a;
+      --text:           #1e293b;
+      --muted:          #64748b;
+      --border:         #e2e8f0;
+      --light:          #f8fafc;
+    }
+    html, body {
+      height: 100%;
+      font-family: 'Poppins', sans-serif;
+      background: var(--light);
+      overflow-x: hidden;
+    }
+
+    /* ═══════════════ ANIMATED BG ═══════════════ */
+    .bg-layer {
+      position: fixed; inset: 0; z-index: 0;
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 35%, #312e81 65%, #1e40af 100%);
+      overflow: hidden;
+    }
+    .blob {
+      position: absolute; border-radius: 50%;
+      filter: blur(90px); opacity: 0.22;
+      animation: blobAnim 14s ease-in-out infinite;
+    }
+    .b1 { width:550px;height:550px;background:#4f46e5;top:-180px;left:-120px;animation-delay:0s; }
+    .b2 { width:420px;height:420px;background:#06b6d4;bottom:-120px;right:-80px;animation-delay:4s; }
+    .b3 { width:320px;height:320px;background:#a855f7;top:45%;left:35%;animation-delay:8s; }
+    .b4 { width:260px;height:260px;background:#10b981;bottom:25%;left:8%;animation-delay:12s; }
+    @keyframes blobAnim {
+      0%,100%{ transform:translate(0,0)scale(1); }
+      33%    { transform:translate(35px,-45px)scale(1.06); }
+      66%    { transform:translate(-25px,25px)scale(0.95); }
+    }
+    .grid-overlay {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03)1px,transparent 1px),
+        linear-gradient(90deg,rgba(255,255,255,0.03)1px,transparent 1px);
+      background-size: 55px 55px;
+    }
+    .particle { position:absolute;border-radius:50%;background:rgba(255,255,255,0.45);animation:particleUp linear infinite; }
+    @keyframes particleUp {
+      0%  { transform:translateY(100vh);opacity:0; }
+      10% { opacity:1; }
+      90% { opacity:0.4; }
+      100%{ transform:translateY(-8vh);opacity:0; }
+    }
+
+    /* ═══════════════ PAGE LAYOUT ═══════════════ */
+    .page {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .reg-card {
+      display: flex;
+      width: 100%; max-width: 1020px;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 30px 70px rgba(0,0,0,0.28);
+      animation: cardIn 0.75s cubic-bezier(.22,1,.36,1) forwards;
+    }
+    @keyframes cardIn {
+      from { opacity:0; transform:translateY(50px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    /* ═══════════════ LEFT PANEL ═══════════════ */
+    .left {
+      flex: 1;
+      background: linear-gradient(155deg,#4f46e5 0%,#1e40af 55%,#0f172a 100%);
+      display: flex; flex-direction:column;
+      align-items: center; justify-content: center;
+      padding: 52px 40px;
+      position: relative; overflow: hidden; color: #fff;
+    }
+    /* decorative rings */
+    .ring {
+      position:absolute;border-radius:50%;
+      border:1px solid rgba(255,255,255,0.07);
+    }
+    .r1{width:320px;height:320px;top:-90px;right:-90px;animation:spin1 32s linear infinite;}
+    .r2{width:220px;height:220px;bottom:-60px;left:-60px;animation:spin1 22s linear infinite reverse;}
+    .r3{width:480px;height:480px;top:50%;left:50%;margin:-240px 0 0 -240px;animation:spin1 48s linear infinite;}
+    @keyframes spin1{ to{transform:rotate(360deg);} }
+
+    .left-logo {
+      width:88px;height:88px;border-radius:24px;
+      background:rgba(255,255,255,0.12);
+      border:2px solid rgba(255,255,255,0.22);
+      display:flex;align-items:center;justify-content:center;
+      font-size:42px; margin-bottom:22px;
+      backdrop-filter:blur(12px);
+      animation:logoPulse 3s ease-in-out infinite;
+    }
+    @keyframes logoPulse{
+      0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,0.18);}
+      50%    {box-shadow:0 0 0 18px rgba(255,255,255,0);}
+    }
+    .left-title{ font-size:36px;font-weight:900;letter-spacing:-1px;margin-bottom:8px; }
+    .left-title span{ color:#a5b4fc; }
+    .left-sub  { font-size:14px;opacity:.8;line-height:1.8;text-align:center;margin-bottom:32px; }
+
+    /* Benefit list */
+    .benefits{ display:flex;flex-direction:column;gap:12px;width:100%; }
+    .benefit {
+      display:flex;align-items:center;gap:14px;
+      background:rgba(255,255,255,0.07);
+      border:1px solid rgba(255,255,255,0.1);
+      border-radius:14px; padding:13px 16px;
+      backdrop-filter:blur(6px);
+      opacity:0; animation:slideL 0.5s ease forwards;
+    }
+    .benefit:nth-child(1){animation-delay:.5s;}
+    .benefit:nth-child(2){animation-delay:.65s;}
+    .benefit:nth-child(3){animation-delay:.8s;}
+    .benefit:nth-child(4){animation-delay:.95s;}
+    @keyframes slideL{
+      from{opacity:0;transform:translateX(-22px);}
+      to  {opacity:1;transform:translateX(0);}
+    }
+    .ben-icon{
+      width:40px;height:40px;border-radius:12px;
+      display:flex;align-items:center;justify-content:center;
+      font-size:20px;flex-shrink:0;
+    }
+    .ben-text strong{display:block;font-size:14px;font-weight:600;}
+    .ben-text span  {font-size:12px;opacity:.7;}
+
+    /* Progress steps */
+    .step-tracker{
+      display:flex;align-items:center;gap:0;
+      margin-top:32px; width:100%;
+    }
+    .step-dot{
+      width:32px;height:32px;border-radius:50%;
+      display:flex;align-items:center;justify-content:center;
+      font-size:13px;font-weight:700;color:#fff;flex-shrink:0;
+      transition:all .3s;
+    }
+    .step-dot.done   {background:var(--success);}
+    .step-dot.active {background:var(--primary);box-shadow:0 0 0 6px rgba(79,70,229,.3);}
+    .step-dot.pending{background:rgba(255,255,255,.18);color:rgba(255,255,255,.6);}
+    .step-line{flex:1;height:2px;background:rgba(255,255,255,.2);}
+    .step-line.done{background:var(--success);}
+    .step-label{
+      display:flex;flex-direction:column;align-items:center;
+      font-size:10px;color:rgba(255,255,255,.6);margin-top:6px;
+      position:absolute;
+    }
+
+    /* ═══════════════ RIGHT PANEL ═══════════════ */
+    .right {
+      flex:1.1;background:#fff;
+      display:flex;flex-direction:column;justify-content:center;
+      padding:44px 48px; position:relative; overflow:hidden;
+    }
+    .right::before{
+      content:'';position:absolute;top:0;right:0;
+      width:130px;height:130px;
+      background:linear-gradient(225deg,#ede9fe 0%,transparent 60%);
+      border-radius:0 0 0 100%;
+    }
+    .right::after{
+      content:'';position:absolute;bottom:0;left:0;
+      width:100px;height:100px;
+      background:linear-gradient(45deg,#cffafe 0%,transparent 60%);
+      border-radius:0 100% 0 0;
+    }
+
+    /* Progress bar top */
+    .progress-top{
+      position:absolute;top:0;left:0;right:0;height:4px;
+      background:var(--border);
+    }
+    .progress-fill{
+      height:100%;border-radius:0 2px 2px 0;
+      background:linear-gradient(90deg,var(--primary),var(--accent));
+      transition:width .4s ease;
+    }
+
+    .form-head{margin-bottom:24px;}
+    .form-head h2{font-size:26px;font-weight:800;color:var(--dark);letter-spacing:-.5px;}
+    .form-head p {font-size:13px;color:var(--muted);margin-top:4px;}
+
+    /* Step indicator inside form */
+    .step-pills{
+      display:flex;align-items:center;gap:0;margin-bottom:24px;
+    }
+    .pill{
+      display:flex;align-items:center;gap:6px;
+      font-size:12px;font-weight:600;
+      padding:6px 14px;border-radius:20px;
+      transition:all .3s;cursor:default;
+    }
+    .pill.done   {background:#d1fae5;color:#065f46;}
+    .pill.active {background:var(--primary);color:#fff;}
+    .pill.pending{background:var(--border);color:var(--muted);}
+    .pill-sep{flex:1;height:2px;background:var(--border);max-width:30px;}
+    .pill-sep.done{background:var(--success);}
+
+    /* Field group */
+    .fgroup{margin-bottom:18px;}
+    .flabel{
+      display:flex;align-items:center;gap:6px;
+      font-size:13px;font-weight:600;color:var(--text);margin-bottom:7px;
+    }
+    .flabel i{color:var(--primary);font-size:11px;}
+    .flabel .req{color:var(--danger);margin-left:2px;}
+
+    .ibox{position:relative;display:flex;align-items:center;}
+    .ibox .iico{
+      position:absolute;left:13px;
+      color:var(--muted);font-size:15px;
+      pointer-events:none;z-index:2;
+      transition:color .2s;
+    }
+    .ibox:focus-within .iico{color:var(--primary);}
+    .ibox input, .ibox select{
+      width:100%;
+      padding:12px 14px 12px 40px;
+      border:2px solid var(--border);
+      border-radius:12px;
+      font-size:14px;font-family:'Poppins',sans-serif;
+      color:var(--text);background:#fafafa;
+      outline:none;transition:all .25s;
+      appearance:none;
+    }
+    .ibox input:focus, .ibox select:focus{
+      border-color:var(--primary);background:#fff;
+      box-shadow:0 0 0 4px rgba(79,70,229,.08);
+    }
+    .ibox input::placeholder{color:#b0bec5;}
+    .ibox input.valid  {border-color:var(--success);}
+    .ibox input.invalid{border-color:var(--danger);}
+    .eye-btn{
+      position:absolute;right:12px;
+      background:none;border:none;
+      color:var(--muted);font-size:15px;
+      cursor:pointer;padding:4px;
+      transition:color .2s;line-height:1;
+    }
+    .eye-btn:hover{color:var(--primary);}
+
+    /* Strength bar */
+    .sbar{display:none;margin-top:7px;}
+    .sbar.show{display:block;}
+    .ssegs{display:flex;gap:4px;margin-bottom:3px;}
+    .sseg{
+      flex:1;height:4px;border-radius:2px;
+      background:var(--border);transition:background .3s;
+    }
+    .slabel{font-size:11px;font-weight:500;color:var(--muted);}
+
+    /* Hint */
+    .hint{font-size:11px;margin-top:4px;display:none;}
+    .hint.show{display:block;}
+    .hint.ok   {color:var(--success);}
+    .hint.err  {color:var(--danger);}
+    .hint.info {color:var(--muted);}
+
+    /* Row of two fields */
+    .frow{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+
+    /* Checkboxes */
+    .check-row{
+      display:flex;align-items:flex-start;gap:10px;
+      margin-bottom:14px;
+    }
+    .check-row input[type=checkbox]{
+      width:17px;height:17px;
+      accent-color:var(--primary);
+      cursor:pointer;margin-top:2px;flex-shrink:0;
+    }
+    .check-row label{
+      font-size:13px;color:var(--muted);cursor:pointer;line-height:1.5;
+    }
+    .check-row label a{color:var(--primary);font-weight:600;text-decoration:none;}
+    .check-row label a:hover{text-decoration:underline;}
+
+    /* Alert */
+    .alert-box{
+      display:none;align-items:flex-start;gap:10px;
+      border-radius:10px;padding:11px 14px;
+      font-size:13px;margin-bottom:16px;
+      animation:alertIn .3s ease;
+    }
+    .alert-box.show{display:flex;}
+    .alert-box.err {background:#fef2f2;border:1px solid #fecaca;color:#991b1b;}
+    .alert-box.suc {background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;}
+    .alert-box.info{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;}
+    @keyframes alertIn{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:translateY(0);}}
+
+    /* Buttons */
+    .btn-next, .btn-prev, .btn-submit{
+      font-family:'Poppins',sans-serif;
+      font-size:15px;font-weight:700;
+      padding:13px 28px;border-radius:12px;
+      border:none;cursor:pointer;
+      display:inline-flex;align-items:center;gap:8px;
+      transition:all .25s;
+    }
+    .btn-next{
+      background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+      color:#fff;
+      box-shadow:0 6px 20px rgba(79,70,229,.38);
+    }
+    .btn-next:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(79,70,229,.45);}
+    .btn-prev{
+      background:var(--light);color:var(--muted);
+      border:2px solid var(--border);
+    }
+    .btn-prev:hover{background:var(--border);color:var(--text);}
+    .btn-submit{
+      width:100%;justify-content:center;
+      background:linear-gradient(135deg,var(--success),#059669);
+      color:#fff;
+      box-shadow:0 6px 20px rgba(16,185,129,.38);
+    }
+    .btn-submit:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(16,185,129,.45);}
+    .btn-submit:disabled{opacity:.65;cursor:not-allowed;transform:none;}
+    .spin{
+      display:inline-block;width:18px;height:18px;
+      border:2px solid rgba(255,255,255,.4);
+      border-top-color:#fff;border-radius:50%;
+      animation:spin .7s linear infinite;
+    }
+    @keyframes spin{to{transform:rotate(360deg);}}
+
+    /* Avatar picker */
+    .avatar-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;}
+    .av{
+      width:48px;height:48px;border-radius:14px;
+      display:flex;align-items:center;justify-content:center;
+      font-size:22px;cursor:pointer;border:2px solid transparent;
+      transition:all .2s;
+    }
+    .av:hover{transform:scale(1.1);}
+    .av.picked{border-color:var(--primary);box-shadow:0 0 0 4px rgba(79,70,229,.2);}
+
+    /* Success overlay */
+    .success-overlay{
+      display:none;position:absolute;inset:0;
+      background:#fff;border-radius:0 28px 28px 0;
+      flex-direction:column;align-items:center;justify-content:center;
+      z-index:20;padding:40px;text-align:center;
+    }
+    .success-overlay.show{display:flex;}
+    .s-circle{
+      width:90px;height:90px;border-radius:50%;
+      background:linear-gradient(135deg,var(--success),#059669);
+      display:flex;align-items:center;justify-content:center;
+      font-size:40px;margin-bottom:22px;
+      animation:popIn .5s cubic-bezier(.22,1,.36,1);
+      box-shadow:0 12px 35px rgba(16,185,129,.35);
+    }
+    @keyframes popIn{from{transform:scale(0);}to{transform:scale(1);}}
+    .s-title{font-size:26px;font-weight:900;color:var(--dark);}
+    .s-sub  {font-size:14px;color:var(--muted);margin-top:8px;line-height:1.7;}
+    .s-bar  {width:220px;height:4px;background:var(--border);border-radius:2px;margin-top:24px;overflow:hidden;}
+    .s-fill {height:100%;background:var(--success);border-radius:2px;animation:fillW 2.5s linear forwards;}
+    @keyframes fillW{from{width:0%;}to{width:100%;}}
+    .s-info {
+      display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:20px;
+    }
+    .s-chip{
+      display:flex;align-items:center;gap:6px;
+      background:var(--light);border:1px solid var(--border);
+      border-radius:10px;padding:8px 14px;
+      font-size:13px;font-weight:600;color:var(--text);
+    }
+
+    /* login link */
+    .login-row{
+      text-align:center;font-size:13px;color:var(--muted);
+      margin-top:18px;
+    }
+    .login-row a{color:var(--primary);font-weight:700;text-decoration:none;}
+    .login-row a:hover{text-decoration:underline;}
+
+    /* Social signup */
+    .social-signup{display:flex;gap:10px;margin-bottom:16px;}
+    .social-btn{
+      flex:1;padding:10px;border-radius:11px;
+      border:2px solid var(--border);background:#fff;
+      display:flex;align-items:center;justify-content:center;gap:8px;
+      font-size:13px;font-weight:600;color:var(--text);cursor:pointer;
+      transition:all .2s;font-family:'Poppins',sans-serif;
+    }
+    .social-btn:hover{border-color:var(--primary);color:var(--primary);background:#f5f3ff;transform:translateY(-1px);}
+
+    /* Divider */
+    .divider{
+      display:flex;align-items:center;gap:10px;margin-bottom:18px;
+    }
+    .divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border);}
+    .divider span{font-size:12px;color:var(--muted);white-space:nowrap;font-weight:500;}
+
+    /* Responsive */
+    @media(max-width:768px){
+      .left{display:none;}
+      .right{padding:36px 24px;border-radius:28px;}
+      .reg-card{border-radius:28px;}
+      .success-overlay{border-radius:28px;}
+      .frow{grid-template-columns:1fr;}
+    }
+    @media(max-width:400px){
+      .right{padding:28px 16px;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- BG -->
+<div class="bg-layer">
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+  <div class="blob b4"></div>
+  <div class="grid-overlay"></div>
+  <div id="ptcl"></div>
+</div>
+
+<div class="page">
+  <div class="reg-card">
+
+    <!-- ══════════════ LEFT PANEL ══════════════ -->
+    <div class="left">
+      <div class="ring r1"></div>
+      <div class="ring r2"></div>
+      <div class="ring r3"></div>
+
+      <div class="left-logo">🎯</div>
+      <h2 class="left-title">Quiz<span>App</span></h2>
+      <p class="left-sub">Join thousands of students.<br>Test your skills. Track your progress.</p>
+
+      <div class="benefits">
+        <div class="benefit">
+          <div class="ben-icon" style="background:rgba(99,102,241,.28)">🚀</div>
+          <div class="ben-text">
+            <strong>Free Forever</strong>
+            <span>No credit card required</span>
+          </div>
+        </div>
+        <div class="benefit">
+          <div class="ben-icon" style="background:rgba(6,182,212,.28)">⏱️</div>
+          <div class="ben-text">
+            <strong>Timed Quizzes</strong>
+            <span>Real pressure, real results</span>
+          </div>
+        </div>
+        <div class="benefit">
+          <div class="ben-icon" style="background:rgba(16,185,129,.28)">📊</div>
+          <div class="ben-text">
+            <strong>Instant Results</strong>
+            <span>See your score immediately</span>
+          </div>
+        </div>
+        <div class="benefit">
+          <div class="ben-icon" style="background:rgba(245,158,11,.28)">🏆</div>
+          <div class="ben-text">
+            <strong>Progress Tracking</strong>
+            <span>Full history on your dashboard</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step tracker on left -->
+      <div style="width:100%;margin-top:32px;">
+        <div style="font-size:11px;color:rgba(255,255,255,.55);font-weight:600;letter-spacing:1px;margin-bottom:10px;text-transform:uppercase;">Your Progress</div>
+        <div style="display:flex;align-items:center;gap:0;width:100%;">
+          <div class="step-dot active" id="ldot1">1</div>
+          <div class="step-line" id="lline1" style="flex:1;height:2px;background:rgba(255,255,255,.2);"></div>
+          <div class="step-dot pending" id="ldot2">2</div>
+          <div class="step-line" id="lline2" style="flex:1;height:2px;background:rgba(255,255,255,.2);"></div>
+          <div class="step-dot pending" id="ldot3">3</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:6px;">
+          <span style="font-size:10px;color:rgba(255,255,255,.55);">Account</span>
+          <span style="font-size:10px;color:rgba(255,255,255,.55);">Profile</span>
+          <span style="font-size:10px;color:rgba(255,255,255,.55);">Confirm</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════ RIGHT PANEL ══════════════ -->
+    <div class="right" id="rightPanel">
+
+      <!-- Progress top bar -->
+      <div class="progress-top">
+        <div class="progress-fill" id="progFill" style="width:33%"></div>
+      </div>
+
+      <!-- SUCCESS OVERLAY -->
+      <div class="success-overlay" id="successOverlay">
+        <div class="s-circle">🎉</div>
+        <div class="s-title">Account Created!</div>
+        <div class="s-sub">
+          Welcome to QuizApp, <strong id="welcomeName">Student</strong>!<br>
+          Your account is ready. Redirecting to login...
+        </div>
+        <div class="s-info">
+          <div class="s-chip"><i class="fa fa-envelope" style="color:var(--primary)"></i> <span id="successEmail"></span></div>
+          <div class="s-chip"><i class="fa fa-shield-halved" style="color:var(--success)"></i> USER Role</div>
+        </div>
+        <div class="s-bar"><div class="s-fill"></div></div>
+        <div style="margin-top:20px;font-size:13px;color:var(--muted)">
+          <a href="login.html" style="color:var(--primary);font-weight:700;text-decoration:none;">
+            → Click here to login now
+          </a>
+        </div>
+      </div>
+
+      <!-- STEP 1 -->
+      <div id="step1">
+        <div class="form-head">
+          <h2>Create Account 👋</h2>
+          <p>Step 1 of 3 — Basic information</p>
+        </div>
+
+        <!-- Step pills -->
+        <div class="step-pills">
+          <div class="pill active" id="sp1"><i class="fa fa-user"></i> Account</div>
+          <div class="pill-sep" id="sep1"></div>
+          <div class="pill pending" id="sp2"><i class="fa fa-id-card"></i> Profile</div>
+          <div class="pill-sep" id="sep2"></div>
+          <div class="pill pending" id="sp3"><i class="fa fa-check-circle"></i> Confirm</div>
+        </div>
+
+        <!-- Social signup -->
+        <div class="social-signup">
+          <button class="social-btn" onclick="socialSignup('Google')">
+            <img src="https://www.google.com/favicon.ico" width="16" height="16" alt="G"/> Google
+          </button>
+          <button class="social-btn" onclick="socialSignup('GitHub')">
+            <i class="fab fa-github" style="font-size:16px"></i> GitHub
+          </button>
+        </div>
+        <div class="divider"><span>or register with email</span></div>
+
+        <!-- Alert -->
+        <div class="alert-box err" id="alert1">
+          <i class="fa fa-circle-exclamation" style="flex-shrink:0;margin-top:1px"></i>
+          <span id="alertMsg1"></span>
+        </div>
+
+        <form id="form1" onsubmit="goStep2(event)" novalidate>
+          <div class="frow">
+            <div class="fgroup">
+              <label class="flabel"><i class="fa fa-user"></i>First Name<span class="req">*</span></label>
+              <div class="ibox">
+                <i class="fa fa-user iico"></i>
+                <input type="text" id="firstName" placeholder="John" oninput="liveValidate('firstName','name')" autocomplete="given-name"/>
+              </div>
+              <div class="hint" id="hFirstName"></div>
+            </div>
+            <div class="fgroup">
+              <label class="flabel"><i class="fa fa-user"></i>Last Name<span class="req">*</span></label>
+              <div class="ibox">
+                <i class="fa fa-user iico"></i>
+                <input type="text" id="lastName" placeholder="Doe" oninput="liveValidate('lastName','name')" autocomplete="family-name"/>
+              </div>
+              <div class="hint" id="hLastName"></div>
+            </div>
+          </div>
+
+          <div class="fgroup">
+            <label class="flabel"><i class="fa fa-envelope"></i>Email Address<span class="req">*</span></label>
+            <div class="ibox">
+              <i class="fa fa-at iico"></i>
+              <input type="email" id="email" placeholder="you@example.com" oninput="liveValidate('email','email')" autocomplete="email"/>
+            </div>
+            <div class="hint" id="hEmail"></div>
+          </div>
+
+          <div class="fgroup">
+            <label class="flabel"><i class="fa fa-lock"></i>Password<span class="req">*</span></label>
+            <div class="ibox">
+              <i class="fa fa-key iico"></i>
+              <input type="password" id="password" placeholder="Min 6 characters" oninput="checkStrength()" autocomplete="new-password"/>
+              <button type="button" class="eye-btn" onclick="toggleEye('password','eyePw1')">
+                <i class="fa fa-eye" id="eyePw1"></i>
+              </button>
+            </div>
+            <div class="sbar" id="sbar">
+              <div class="ssegs">
+                <div class="sseg" id="s1"></div>
+                <div class="sseg" id="s2"></div>
+                <div class="sseg" id="s3"></div>
+                <div class="sseg" id="s4"></div>
+              </div>
+              <div class="slabel" id="slabel"></div>
+            </div>
+            <div class="hint" id="hPw"></div>
+          </div>
+
+          <div class="fgroup">
+            <label class="flabel"><i class="fa fa-lock"></i>Confirm Password<span class="req">*</span></label>
+            <div class="ibox">
+              <i class="fa fa-shield-halved iico"></i>
+              <input type="password" id="confirmPw" placeholder="Re-enter password" oninput="checkConfirm()" autocomplete="new-password"/>
+              <button type="button" class="eye-btn" onclick="toggleEye('confirmPw','eyePw2')">
+                <i class="fa fa-eye" id="eyePw2"></i>
+              </button>
+            </div>
+            <div class="hint" id="hConfirm"></div>
+          </div>
+
+          <div class="d-flex justify-content-end mt-2">
+            <button type="submit" class="btn-next">
+              Next <i class="fa fa-arrow-right"></i>
+            </button>
+          </div>
+        </form>
+
+        <div class="login-row">
+          Already have an account? <a href="login.html">Sign in →</a>
+        </div>
+      </div><!-- /step1 -->
+
+
+      <!-- STEP 2 -->
+      <div id="step2" style="display:none">
+        <div class="form-head">
+          <h2>Your Profile 🧑‍🎓</h2>
+          <p>Step 2 of 3 — Tell us a bit more</p>
+        </div>
+
+        <div class="step-pills">
+          <div class="pill done" id="sp1b"><i class="fa fa-check"></i> Account</div>
+          <div class="pill-sep done" id="sep1b"></div>
+          <div class="pill active" id="sp2b"><i class="fa fa-id-card"></i> Profile</div>
+          <div class="pill-sep" id="sep2b"></div>
+          <div class="pill pending" id="sp3b"><i class="fa fa-check-circle"></i> Confirm</div>
+        </div>
+
+        <div class="alert-box err" id="alert2">
+          <i class="fa fa-circle-exclamation" style="flex-shrink:0;margin-top:1px"></i>
+          <span id="alertMsg2"></span>
+        </div>
+
+        <form id="form2" onsubmit="goStep3(event)" novalidate>
+          <!-- Avatar picker -->
+          <div class="fgroup">
+            <label class="flabel"><i class="fa fa-face-smile"></i>Choose Avatar</label>
+            <div class="avatar-row" id="avatarRow">
+              <div class="av" onclick="pickAvatar(this,'🧑‍💻')" style="background:#ede9fe">🧑‍💻</div>
+              <div class="av" onclick="pickAvatar(this,'👩‍🎓')" style="background:#cffafe">👩‍🎓</div>
+              <div class="av" onclick="pickAvatar(this,'👨‍🔬')" style="background:#d1fae5">👨‍🔬</div>
+              <div class="av" onclick="pickAvatar(this,'👩‍💼')" style="background:#fef3c7">👩‍💼</div>
+              <div class="av" onclick="pickAvatar(this,'🧑‍🏫')" style="background:#fee2e2">🧑‍🏫</div>
+              <div class="av" onclick="pickAvatar(this,'👾')" style="background:#f0fdf4">👾</div>
+            </div>
+          </div>
+
+          <div class="frow">
+            <div class="fgroup">
+              <label class="flabel"><i class="fa fa-graduation-cap"></i>College / University</label>
+              <div class="ibox">
+                <i class="fa fa-building-columns iico"></i>
+                <input type="text" id="college" placeholder="e.g. MIT" autocomplete="organization"/>
+              </div>
+            </div>
+            <div class="fgroup">
+              <label class="flabel"><i class="fa fa-calendar"></i>Year / Semester</label>
+              <div class="ibox">
+                <i class="fa fa-layer-group iico"></i>
+                <select id="year">
+                  <option value="">Select year</option>
+                  <option>1st Year</option>
+                  <option>2nd Year</option>
+                  <option>3rd Year</option>
+                  <option>4th Year</option>
+                  <option>Graduate</option>
+                  <option>Professional</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="fgroup">
+            <label class="flabel"><i class="fa fa-code"></i>Primary Interest</label>
+            <div class="ibox">
+              <i class="fa fa-lightbulb iico"></i>
+              <select id="interest">
+                <option value="">Choose your focus area</option>
+                <option>Java Development</option>
+                <option>Spring Boot / Backend</option>
+                <option>Data Structures & Algorithms</option>
+                <option>Web Development</option>
+                <option>Full Stack Development</option>
+                <option>Cloud & DevOps</option>
+                <option>Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="fgroup">
+            <label class="flabel"><i class="fa fa-phone"></i>Phone Number <span style="color:var(--muted);font-weight:400">(optional)</span></label>
+            <div class="ibox">
+              <i class="fa fa-mobile-screen iico"></i>
+              <input type="tel" id="phone" placeholder="+91 9876543210" autocomplete="tel"/>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between mt-2">
+            <button type="button" class="btn-prev" onclick="backToStep1()">
+              <i class="fa fa-arrow-left"></i> Back
+            </button>
+            <button type="submit" class="btn-next">
+              Next <i class="fa fa-arrow-right"></i>
+            </button>
+          </div>
+        </form>
+      </div><!-- /step2 -->
+
+
+      <!-- STEP 3 -->
+      <div id="step3" style="display:none">
+        <div class="form-head">
+          <h2>Confirm & Submit ✅</h2>
+          <p>Step 3 of 3 — Review your details</p>
+        </div>
+
+        <div class="step-pills">
+          <div class="pill done"><i class="fa fa-check"></i> Account</div>
+          <div class="pill-sep done"></div>
+          <div class="pill done"><i class="fa fa-check"></i> Profile</div>
+          <div class="pill-sep done"></div>
+          <div class="pill active"><i class="fa fa-check-circle"></i> Confirm</div>
+        </div>
+
+        <div class="alert-box err" id="alert3">
+          <i class="fa fa-circle-exclamation" style="flex-shrink:0;margin-top:1px"></i>
+          <span id="alertMsg3"></span>
+        </div>
+
+        <!-- Summary card -->
+        <div style="background:var(--light);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:20px;">
+          <div style="font-size:12px;font-weight:700;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:14px;">
+            Account Summary
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
+            <div id="sumAvatar" style="width:52px;height:52px;border-radius:16px;background:#ede9fe;display:flex;align-items:center;justify-content:center;font-size:26px;">🧑‍💻</div>
+            <div>
+              <div style="font-size:16px;font-weight:700;color:var(--dark)" id="sumName">—</div>
+              <div style="font-size:13px;color:var(--muted)" id="sumEmail">—</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px 12px;">
+              <div style="font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px;">Role</div>
+              <div style="font-size:13px;font-weight:700;color:var(--primary);margin-top:2px;">👤 USER</div>
+            </div>
+            <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px 12px;">
+              <div style="font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px;">Interest</div>
+              <div style="font-size:13px;font-weight:700;color:var(--text);margin-top:2px;" id="sumInterest">—</div>
+            </div>
+            <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px 12px;">
+              <div style="font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px;">College</div>
+              <div style="font-size:13px;font-weight:700;color:var(--text);margin-top:2px;" id="sumCollege">—</div>
+            </div>
+            <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px 12px;">
+              <div style="font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px;">Year</div>
+              <div style="font-size:13px;font-weight:700;color:var(--text);margin-top:2px;" id="sumYear">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Checkboxes -->
+        <div class="check-row">
+          <input type="checkbox" id="chkTerms"/>
+          <label for="chkTerms">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a> of QuizApp.</label>
+        </div>
+        <div class="check-row">
+          <input type="checkbox" id="chkAge" checked/>
+          <label for="chkAge">I confirm I am 13 years or older.</label>
+        </div>
+        <div class="check-row">
+          <input type="checkbox" id="chkNews"/>
+          <label for="chkNews">Send me quiz tips and product updates (optional).</label>
+        </div>
+
+        <button type="button" class="btn-submit" id="submitBtn" onclick="submitForm()">
+          <i class="fa fa-user-plus"></i>
+          <span id="submitTxt">Create My Account</span>
+        </button>
+
+        <div class="d-flex justify-content-center mt-3">
+          <button type="button" class="btn-prev" onclick="backToStep2()">
+            <i class="fa fa-arrow-left"></i> Back
+          </button>
+        </div>
+      </div><!-- /step3 -->
+
+    </div><!-- /right -->
+  </div><!-- /reg-card -->
+</div><!-- /page -->
+
+
+<script>
+  /* ── Particles ── */
+  (function(){
+    const c=document.getElementById('ptcl');
+    for(let i=0;i<35;i++){
+      const p=document.createElement('div');
+      p.className='particle';
+      const s=Math.random()*4+1.5;
+      p.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s}px;animation-duration:${Math.random()*14+8}s;animation-delay:${Math.random()*12}s;`;
+      c.appendChild(p);
+    }
+  })();
+
+  /* ── State ── */
+  let chosenAvatar = '🧑‍💻';
+
+  /* ── Avatar picker ── */
+  function pickAvatar(el, emoji) {
+    document.querySelectorAll('.av').forEach(a => a.classList.remove('picked'));
+    el.classList.add('picked');
+    chosenAvatar = emoji;
+  }
+  // Pre-select first
+  window.addEventListener('DOMContentLoaded', () => {
+    const first = document.querySelector('.av');
+    if (first) first.classList.add('picked');
+  });
+
+  /* ── Toggle password eye ── */
+  function toggleEye(inputId, iconId) {
+    const inp = document.getElementById(inputId);
+    const ico = document.getElementById(iconId);
+    if (inp.type === 'password') {
+      inp.type = 'text';
+      ico.className = 'fa fa-eye-slash';
+    } else {
+      inp.type = 'password';
+      ico.className = 'fa fa-eye';
+    }
+  }
+
+  /* ── Password strength ── */
+  function checkStrength() {
+    const val = document.getElementById('password').value;
+    const bar = document.getElementById('sbar');
+    if (!val) { bar.className = 'sbar'; resetSegs(); return; }
+    bar.className = 'sbar show';
+    let sc = 0;
+    if (val.length >= 6)  sc++;
+    if (val.length >= 10) sc++;
+    if (/[A-Z]/.test(val) && /[a-z]/.test(val)) sc++;
+    if (/[0-9]/.test(val) || /[^a-zA-Z0-9]/.test(val)) sc++;
+    const colors  = ['#ef4444','#f59e0b','#3b82f6','#10b981'];
+    const labels  = ['Weak','Fair','Good','Strong'];
+    resetSegs();
+    for (let i = 0; i < sc; i++) document.getElementById('s'+(i+1)).style.background = colors[sc-1];
+    const lbl = document.getElementById('slabel');
+    lbl.textContent = 'Strength: ' + (labels[sc-1]||'');
+    lbl.style.color  = colors[sc-1] || '';
+    checkConfirm();
+  }
+  function resetSegs(){
+    [1,2,3,4].forEach(i => document.getElementById('s'+i).style.background='var(--border)');
+    document.getElementById('slabel').textContent='';
+  }
+
+  /* ── Confirm match ── */
+  function checkConfirm() {
+    const pw  = document.getElementById('password').value;
+    const cpw = document.getElementById('confirmPw').value;
+    const h   = document.getElementById('hConfirm');
+    const el  = document.getElementById('confirmPw');
+    if (!cpw) { h.className='hint'; el.className=''; return; }
+    if (pw === cpw) {
+      h.className='hint show ok'; h.textContent='✓ Passwords match';
+      el.classList.add('valid'); el.classList.remove('invalid');
+    } else {
+      h.className='hint show err'; h.textContent='✗ Passwords do not match';
+      el.classList.add('invalid'); el.classList.remove('valid');
+    }
+  }
+
+  /* ── Live field validate ── */
+  function liveValidate(id, type) {
+    const val = document.getElementById(id).value.trim();
+    const hint = document.getElementById('h'+id.charAt(0).toUpperCase()+id.slice(1));
+    const inp  = document.getElementById(id);
+    if (!val) { if(hint){hint.className='hint';} inp.className=''; return; }
+    let ok=false, msg='';
+    if (type==='name')  { ok = val.length>=2; msg = ok ? '✓ Looks good' : '✗ Must be at least 2 characters'; }
+    if (type==='email') { ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val); msg = ok ? '✓ Valid email' : '✗ Enter a valid email address'; }
+    if (hint) { hint.className='hint show '+(ok?'ok':'err'); hint.textContent=msg; }
+    inp.classList.toggle('valid', ok);
+    inp.classList.toggle('invalid', !ok);
+  }
+
+  /* ── Alerts ── */
+  function showAlert(step, msg, type='err') {
+    const box = document.getElementById('alert'+step);
+    box.className = 'alert-box show '+type;
+    document.getElementById('alertMsg'+step).textContent = msg;
+  }
+  function clearAlert(step) {
+    document.getElementById('alert'+step).className = 'alert-box err';
+  }
+
+  /* ── Social signup ── */
+  function socialSignup(provider) {
+    showAlert(1, provider+' OAuth is not connected in demo mode. Please use email registration.', 'info');
+    document.getElementById('alert1').className = 'alert-box show info';
+  }
+
+  /* ── Update progress ── */
+  function setProgress(pct, dot1, dot2, dot3) {
+    document.getElementById('progFill').style.width = pct+'%';
+    updateDot('ldot1', dot1);
+    updateDot('ldot2', dot2);
+    updateDot('ldot3', dot3);
+    const l1=document.getElementById('lline1'), l2=document.getElementById('lline2');
+    l1.style.background = dot2==='done'||dot2==='active' ? '#10b981' : 'rgba(255,255,255,.2)';
+    l2.style.background = dot3==='done'||dot3==='active' ? '#10b981' : 'rgba(255,255,255,.2)';
+  }
+  function updateDot(id, state) {
+    const el = document.getElementById(id);
+    el.className = 'step-dot ' + state;
+    if (state==='done') el.innerHTML = '<i class="fa fa-check" style="font-size:12px"></i>';
+    else if (state==='active') el.textContent = id.replace('ldot','');
+    else el.textContent = id.replace('ldot','');
+  }
+
+  /* ══════════════════════════════════════════
+     STEP 1 → STEP 2
+  ══════════════════════════════════════════ */
+  function goStep2(e) {
+    e.preventDefault();
+    clearAlert(1);
+
+    const fn  = document.getElementById('firstName').value.trim();
+    const ln  = document.getElementById('lastName').value.trim();
+    const em  = document.getElementById('email').value.trim();
+    const pw  = document.getElementById('password').value;
+    const cpw = document.getElementById('confirmPw').value;
+
+    if (!fn || fn.length < 2)         return showAlert(1,'Please enter your first name (min 2 chars).');
+    if (!ln || ln.length < 2)         return showAlert(1,'Please enter your last name (min 2 chars).');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return showAlert(1,'Please enter a valid email address.');
+    if (!pw || pw.length < 6)         return showAlert(1,'Password must be at least 6 characters.');
+    if (pw !== cpw)                   return showAlert(1,'Passwords do not match.');
+
+    // Animate out step1, in step2
+    document.getElementById('step1').style.display = 'none';
+    document.getElementById('step2').style.display = 'block';
+    setProgress(66, 'done', 'active', 'pending');
+  }
+
+  /* ══════════════════════════════════════════
+     STEP 2 → STEP 3
+  ══════════════════════════════════════════ */
+  function goStep3(e) {
+    e.preventDefault();
+    clearAlert(2);
+
+    // Populate summary
+    const fn = document.getElementById('firstName').value.trim();
+    const ln = document.getElementById('lastName').value.trim();
+    const em = document.getElementById('email').value.trim();
+    const college  = document.getElementById('college').value.trim() || 'Not specified';
+    const year     = document.getElementById('year').value || 'Not specified';
+    const interest = document.getElementById('interest').value || 'Not specified';
+
+    document.getElementById('sumAvatar').textContent   = chosenAvatar;
+    document.getElementById('sumName').textContent      = fn + ' ' + ln;
+    document.getElementById('sumEmail').textContent     = em;
+    document.getElementById('sumCollege').textContent   = college;
+    document.getElementById('sumYear').textContent      = year;
+    document.getElementById('sumInterest').textContent  = interest;
+
+    document.getElementById('step2').style.display = 'none';
+    document.getElementById('step3').style.display = 'block';
+    setProgress(100, 'done', 'done', 'active');
+  }
+
+  /* ══════════════════════════════════════════
+     SUBMIT
+  ══════════════════════════════════════════ */
+  function submitForm() {
+    clearAlert(3);
+
+    if (!document.getElementById('chkTerms').checked)
+      return showAlert(3,'Please accept the Terms of Service to continue.');
+    if (!document.getElementById('chkAge').checked)
+      return showAlert(3,'Please confirm your age to continue.');
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spin"></span><span>Creating account...</span>';
+
+    // Simulate API call
+    setTimeout(() => {
+      const fn = document.getElementById('firstName').value.trim();
+      const ln = document.getElementById('lastName').value.trim();
+      const em = document.getElementById('email').value.trim();
+
+      // Show success overlay
+      document.getElementById('welcomeName').textContent = fn + ' ' + ln;
+      document.getElementById('successEmail').textContent = em;
+      document.getElementById('successOverlay').classList.add('show');
+
+      // Redirect after 2.5s
+      setTimeout(() => { window.location.href = 'login.html'; }, 2500);
+    }, 1600);
+  }
+
+  /* ── Back buttons ── */
+  function backToStep1() {
+    document.getElementById('step2').style.display = 'none';
+    document.getElementById('step1').style.display = 'block';
+    setProgress(33, 'active', 'pending', 'pending');
+  }
+  function backToStep2() {
+    document.getElementById('step3').style.display = 'none';
+    document.getElementById('step2').style.display = 'block';
+    setProgress(66, 'done', 'active', 'pending');
+  }
+
+  /* ── Shake on error ── */
+  const shakeCSS = document.createElement('style');
+  shakeCSS.textContent = `
+    @keyframes shake {
+      0%,100%{transform:translateX(0)}
+      20%    {transform:translateX(-8px)}
+      40%    {transform:translateX(8px)}
+      60%    {transform:translateX(-5px)}
+      80%    {transform:translateX(5px)}
+    }
+    .shaking { animation: shake 0.4s ease; }
+  `;
+  document.head.appendChild(shakeCSS);
+
+  // Shake form on failed step
+  ['form1','form2'].forEach(id => {
+    const f = document.getElementById(id);
+    if (f) f.addEventListener('submit', () => {
+      // slight delay to check error
+      setTimeout(() => {
+        const alert = document.querySelector('.alert-box.show');
+        if (alert) { f.classList.remove('shaking'); void f.offsetWidth; f.classList.add('shaking'); }
+      }, 30);
+    });
+  });
+</script>
+</body>
+</html>

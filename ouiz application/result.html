@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>QuizApp – Result</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--primary:#4f46e5;--primary-dark:#3730a3;--primary-light:#818cf8;--accent:#06b6d4;--success:#10b981;--warning:#f59e0b;--danger:#ef4444;--dark:#0f172a;--text:#1e293b;--muted:#64748b;--border:#e2e8f0;--light:#f8fafc;}
+    html,body{min-height:100%;font-family:'Poppins',sans-serif;background:var(--light);overflow-x:hidden;}
+
+    /* Confetti BG */
+    .confetti-bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+    .confetti-piece{position:absolute;width:10px;height:10px;opacity:0;animation:confFall linear infinite;}
+    @keyframes confFall{
+      0%  {transform:translateY(-20px) rotate(0deg);opacity:1;}
+      100%{transform:translateY(100vh)  rotate(720deg);opacity:0;}
+    }
+
+    .page{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:40px 16px;}
+
+    /* Score hero */
+    .result-hero{
+      background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 50%,#1e40af 100%);
+      border-radius:28px;max-width:680px;width:100%;padding:48px 40px;text-align:center;
+      margin-bottom:24px;position:relative;overflow:hidden;
+      box-shadow:0 30px 70px rgba(0,0,0,.25);
+      animation:heroIn .7s cubic-bezier(.22,1,.36,1) forwards;
+    }
+    @keyframes heroIn{from{opacity:0;transform:translateY(40px);}to{opacity:1;transform:translateY(0);}}
+    .result-hero::before{
+      content:'';position:absolute;inset:0;
+      background-image:linear-gradient(rgba(255,255,255,.03)1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03)1px,transparent 1px);
+      background-size:40px 40px;
+    }
+
+    /* Score circle */
+    .score-ring{position:relative;width:160px;height:160px;margin:0 auto 24px;}
+    .score-ring svg{width:160px;height:160px;transform:rotate(-90deg);}
+    .score-ring .track{stroke:#ffffff20;}
+    .score-ring .fill{stroke-linecap:round;transition:stroke-dasharray 1.5s cubic-bezier(.22,1,.36,1);}
+    .score-center{
+      position:absolute;inset:0;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+    }
+    .score-pct{font-size:38px;font-weight:900;color:#fff;line-height:1;letter-spacing:-2px;}
+    .score-lbl{font-size:12px;color:rgba(255,255,255,.6);margin-top:2px;font-weight:600;letter-spacing:.5px;}
+
+    .result-title{font-size:28px;font-weight:900;color:#fff;margin-bottom:8px;}
+    .result-sub{font-size:15px;color:rgba(255,255,255,.7);margin-bottom:28px;line-height:1.6;}
+
+    .score-stats{
+      display:flex;justify-content:center;gap:32px;flex-wrap:wrap;
+      border-top:1px solid rgba(255,255,255,.1);padding-top:24px;margin-top:4px;
+    }
+    .ss-item{text-align:center;}
+    .ss-val{font-size:26px;font-weight:800;color:#fff;}
+    .ss-lbl{font-size:12px;color:rgba(255,255,255,.55);margin-top:2px;}
+
+    .verdict-badge{
+      display:inline-flex;align-items:center;gap:8px;
+      border-radius:50px;padding:8px 20px;font-size:14px;font-weight:700;
+      margin-bottom:20px;
+    }
+    .verdict-pass{background:rgba(16,185,129,.2);border:1px solid rgba(16,185,129,.4);color:#34d399;}
+    .verdict-fail{background:rgba(239,68,68,.2);border:1px solid rgba(239,68,68,.4);color:#fca5a5;}
+
+    /* Actions */
+    .result-actions{
+      display:flex;gap:12px;flex-wrap:wrap;justify-content:center;
+      max-width:680px;width:100%;margin-bottom:24px;
+      animation:heroIn .7s .2s cubic-bezier(.22,1,.36,1) forwards;opacity:0;
+    }
+    .btn-r{
+      padding:13px 28px;border-radius:14px;border:none;
+      font-size:14px;font-weight:700;cursor:pointer;
+      font-family:'Poppins',sans-serif;transition:all .2s;
+      display:inline-flex;align-items:center;gap:8px;text-decoration:none;
+    }
+    .btn-primary-r{background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;box-shadow:0 6px 20px rgba(79,70,229,.38);}
+    .btn-primary-r:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(79,70,229,.45);color:#fff;}
+    .btn-success-r{background:linear-gradient(135deg,var(--success),#059669);color:#fff;box-shadow:0 6px 20px rgba(16,185,129,.38);}
+    .btn-success-r:hover{transform:translateY(-2px);color:#fff;}
+    .btn-outline-r{background:#fff;border:2px solid var(--border);color:var(--muted);}
+    .btn-outline-r:hover{border-color:var(--primary);color:var(--primary);}
+
+    /* Answer review */
+    .review-section{max-width:680px;width:100%;animation:heroIn .7s .35s cubic-bezier(.22,1,.36,1) forwards;opacity:0;}
+    .review-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+    .review-header h3{font-size:18px;font-weight:800;color:var(--dark);}
+    .filter-pills{display:flex;gap:8px;}
+    .fpill{padding:6px 14px;border-radius:20px;border:2px solid var(--border);background:#fff;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .2s;font-family:'Poppins',sans-serif;}
+    .fpill:hover,.fpill.active{border-color:var(--primary);color:var(--primary);background:#f5f3ff;}
+
+    .review-card{
+      background:#fff;border-radius:16px;border:1px solid var(--border);
+      padding:20px;margin-bottom:12px;
+      border-left:5px solid var(--border);transition:all .3s;
+    }
+    .review-card.correct{border-left-color:var(--success);}
+    .review-card.wrong  {border-left-color:var(--danger);}
+    .review-card.skipped{border-left-color:var(--warning);}
+
+    .rc-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;gap:10px;}
+    .rc-num{font-size:12px;font-weight:700;color:var(--muted);}
+    .rc-result-badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;}
+    .badge-correct{background:#d1fae5;color:#065f46;}
+    .badge-wrong  {background:#fee2e2;color:#991b1b;}
+    .badge-skipped{background:#fef3c7;color:#92400e;}
+
+    .rc-q{font-size:15px;font-weight:600;color:var(--dark);margin-bottom:12px;line-height:1.5;}
+    .rc-options{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+    .rc-opt{
+      display:flex;align-items:center;gap:10px;
+      padding:10px 12px;border-radius:10px;border:1.5px solid var(--border);
+      font-size:13px;transition:all .2s;
+    }
+    .rc-opt.correct-ans{background:#d1fae5;border-color:#10b981;color:#065f46;font-weight:600;}
+    .rc-opt.user-wrong {background:#fee2e2;border-color:#ef4444;color:#991b1b;}
+    .rc-opt-key{
+      width:24px;height:24px;border-radius:7px;
+      display:flex;align-items:center;justify-content:center;
+      font-size:11px;font-weight:700;flex-shrink:0;
+      background:var(--light);color:var(--muted);
+    }
+    .rc-opt.correct-ans .rc-opt-key{background:var(--success);color:#fff;}
+    .rc-opt.user-wrong  .rc-opt-key{background:var(--danger);color:#fff;}
+
+    .share-section{
+      max-width:680px;width:100%;margin-bottom:40px;
+      background:#fff;border-radius:20px;border:1px solid var(--border);padding:24px;text-align:center;
+      animation:heroIn .7s .5s cubic-bezier(.22,1,.36,1) forwards;opacity:0;
+    }
+    .share-title{font-size:16px;font-weight:700;color:var(--dark);margin-bottom:12px;}
+    .share-msg{
+      background:var(--light);border:1px solid var(--border);border-radius:12px;
+      padding:14px;font-size:14px;color:var(--text);margin-bottom:14px;font-style:italic;
+    }
+    .share-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+    .share-btn{
+      padding:9px 18px;border-radius:10px;border:none;
+      font-size:13px;font-weight:600;cursor:pointer;
+      font-family:'Poppins',sans-serif;transition:all .2s;
+      display:inline-flex;align-items:center;gap:6px;
+    }
+    .share-btn:hover{transform:translateY(-1px);}
+
+    @media(max-width:576px){
+      .result-hero{padding:32px 20px;}
+      .score-stats{gap:20px;}
+      .rc-options{grid-template-columns:1fr;}
+      .result-actions{flex-direction:column;align-items:stretch;}
+      .btn-r{justify-content:center;}
+    }
+  </style>
+</head>
+<body>
+
+<div class="confetti-bg" id="confettiBg"></div>
+
+<div class="page">
+
+  <!-- HERO -->
+  <div class="result-hero" id="resultHero">
+    <div style="position:relative;z-index:1">
+      <div class="score-ring">
+        <svg viewBox="0 0 36 36">
+          <circle class="track" cx="18" cy="18" r="15.9" fill="none" stroke-width="2.5"/>
+          <circle class="fill" id="scoreArc" cx="18" cy="18" r="15.9" fill="none"
+            stroke-width="2.5" stroke="#10b981"
+            stroke-dasharray="0 100"/>
+        </svg>
+        <div class="score-center">
+          <div class="score-pct" id="scorePct">0%</div>
+          <div class="score-lbl">SCORE</div>
+        </div>
+      </div>
+
+      <div class="verdict-badge" id="verdictBadge"></div>
+      <div class="result-title" id="resultTitle"></div>
+      <div class="result-sub" id="resultSub"></div>
+
+      <div class="score-stats">
+        <div class="ss-item">
+          <div class="ss-val" id="ssCorrect">0</div>
+          <div class="ss-lbl">CORRECT</div>
+        </div>
+        <div class="ss-item">
+          <div class="ss-val" id="ssWrong">0</div>
+          <div class="ss-lbl">WRONG</div>
+        </div>
+        <div class="ss-item">
+          <div class="ss-val" id="ssSkipped">0</div>
+          <div class="ss-lbl">SKIPPED</div>
+        </div>
+        <div class="ss-item">
+          <div class="ss-val" id="ssTotal">0</div>
+          <div class="ss-lbl">TOTAL</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIONS -->
+  <div class="result-actions">
+    <a href="quizzes.html" class="btn-r btn-primary-r">
+      <i class="fa fa-rotate-right"></i> Try Again
+    </a>
+    <a href="quizzes.html" class="btn-r btn-success-r">
+      <i class="fa fa-layer-group"></i> Other Quizzes
+    </a>
+    <a href="dashboard.html" class="btn-r btn-outline-r">
+      <i class="fa fa-gauge"></i> Dashboard
+    </a>
+  </div>
+
+  <!-- ANSWER REVIEW -->
+  <div class="review-section">
+    <div class="review-header">
+      <h3>📋 Answer Review</h3>
+      <div class="filter-pills">
+        <button class="fpill active" onclick="filterReview('all',this)">All</button>
+        <button class="fpill" onclick="filterReview('correct',this)">✅ Correct</button>
+        <button class="fpill" onclick="filterReview('wrong',this)">❌ Wrong</button>
+      </div>
+    </div>
+    <div id="reviewCards"></div>
+  </div>
+
+  <!-- SHARE -->
+  <div class="share-section" id="shareSection" style="display:none">
+    <div class="share-title">🎉 Share Your Score</div>
+    <div class="share-msg" id="shareMsg"></div>
+    <div class="share-btns">
+      <button class="share-btn" style="background:#1d9bf0;color:#fff" onclick="copyScore()">
+        <i class="fa fa-copy"></i> Copy Score
+      </button>
+      <button class="share-btn" style="background:#d1fae5;color:#065f46" onclick="alert('Sharing feature requires backend integration.')">
+        <i class="fa fa-share-nodes"></i> Share Result
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  if (!localStorage.getItem('token')) window.location.href = 'login.html';
+
+  const raw = localStorage.getItem('last_result');
+  if (!raw) { window.location.href = 'dashboard.html'; }
+  const result = JSON.parse(raw);
+
+  const { quizTitle, score, total, questions, answers } = result;
+  const pct      = Math.round(score / total * 100);
+  const passed   = pct >= 60;
+  const wrong    = answers.filter((a,i)=>a!==null && a !== questions[i].correct).length;
+  const skipped  = answers.filter(a=>a===null).length;
+  const userName = localStorage.getItem('name') || 'Student';
+
+  /* Score circle animation */
+  setTimeout(()=>{
+    document.getElementById('scoreArc').setAttribute('stroke-dasharray', pct+' '+(100-pct));
+    document.getElementById('scoreArc').setAttribute('stroke', passed ? '#10b981' : '#ef4444');
+  }, 400);
+
+  /* Counter animation */
+  function countUp(id, target, suffix='') {
+    let cur = 0; const step = Math.ceil(target/30);
+    const t = setInterval(()=>{
+      cur+=step; if(cur>=target){cur=target;clearInterval(t);}
+      document.getElementById(id).textContent = cur + suffix;
+    }, 40);
+  }
+  setTimeout(()=>{
+    countUp('scorePct', pct, '%');
+    countUp('ssCorrect', score);
+    countUp('ssWrong', wrong);
+    countUp('ssSkipped', skipped);
+    countUp('ssTotal', total);
+  }, 200);
+
+  /* Verdict */
+  document.getElementById('verdictBadge').className = 'verdict-badge ' + (passed?'verdict-pass':'verdict-fail');
+  document.getElementById('verdictBadge').innerHTML = passed ? '🏆 PASSED' : '📚 FAILED';
+  document.getElementById('resultTitle').textContent = passed ? 'Congratulations, '+userName.split(' ')[0]+'! 🎉' : 'Keep Practicing, '+userName.split(' ')[0]+'! 💪';
+  document.getElementById('resultSub').textContent   = passed
+    ? 'You scored '+score+'/'+total+' on "'+quizTitle+'". Great work!'
+    : 'You scored '+score+'/'+total+' on "'+quizTitle+'". You need 60% to pass. Try again!';
+
+  /* Confetti for pass */
+  if (passed) {
+    const colors = ['#4f46e5','#06b6d4','#10b981','#f59e0b','#ef4444','#a855f7'];
+    const cb = document.getElementById('confettiBg');
+    for (let i=0; i<60; i++) {
+      const c=document.createElement('div');
+      c.className='confetti-piece';
+      const s=Math.random()*12+5;
+      c.style.cssText=`left:${Math.random()*100}%;top:-20px;width:${s}px;height:${s}px;background:${colors[Math.floor(Math.random()*colors.length)]};border-radius:${Math.random()>0.5?'50%':'3px'};animation-duration:${Math.random()*4+3}s;animation-delay:${Math.random()*3}s;`;
+      cb.appendChild(c);
+    }
+  }
+
+  /* Answer review */
+  const optKeys = ['A','B','C','D'];
+  const reviewContainer = document.getElementById('reviewCards');
+  let allCards = [];
+
+  questions.forEach((q,i)=>{
+    const userAns   = answers[i];
+    const isSkipped = userAns === null;
+    const isCorrect = !isSkipped && userAns === q.correct;
+    const status    = isSkipped ? 'skipped' : isCorrect ? 'correct' : 'wrong';
+    const badge     = isSkipped ? 'badge-skipped' : isCorrect ? 'badge-correct' : 'badge-wrong';
+    const label     = isSkipped ? '⚠ SKIPPED' : isCorrect ? '✅ CORRECT' : '❌ WRONG';
+
+    const card = document.createElement('div');
+    card.className = `review-card ${status}`;
+    card.dataset.status = status;
+    card.innerHTML = `
+      <div class="rc-header">
+        <div class="rc-num">Question ${i+1}</div>
+        <span class="rc-result-badge ${badge}">${label}</span>
+      </div>
+      <div class="rc-q">${q.text}</div>
+      <div class="rc-options">
+        ${q.options.map((opt,oi)=>{
+          let cls='';
+          if (oi===q.correct) cls='correct-ans';
+          else if (oi===userAns) cls='user-wrong';
+          return `<div class="rc-opt ${cls}"><div class="rc-opt-key">${optKeys[oi]}</div><span>${opt}</span></div>`;
+        }).join('')}
+      </div>`;
+    reviewContainer.appendChild(card);
+    allCards.push(card);
+  });
+
+  function filterReview(type, btn) {
+    document.querySelectorAll('.fpill').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    allCards.forEach(c=>{
+      c.style.display = (type==='all' || c.dataset.status===type) ? 'block' : 'none';
+    });
+  }
+
+  /* Share */
+  const shareMsg = `I scored ${pct}% on "${quizTitle}" quiz on QuizApp! ${passed?'🏆 PASSED':'📚 Need more practice'}`;
+  document.getElementById('shareSection').style.display = 'block';
+  document.getElementById('shareMsg').textContent = shareMsg;
+  function copyScore() {
+    navigator.clipboard?.writeText(shareMsg).then(()=>alert('Score copied to clipboard!'));
+  }
+</script>
+</body>
+</html>

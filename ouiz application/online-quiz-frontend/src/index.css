@@ -1,0 +1,75 @@
+/* Global styles */
+body {
+  background-color: #f8f9fa;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Navbar brand */
+.navbar-brand {
+  font-weight: 700;
+  font-size: 1.4rem;
+}
+
+/* Card hover effect */
+.quiz-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border: none;
+  border-radius: 12px;
+}
+.quiz-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* Timer badge */
+.timer-badge {
+  font-size: 1.1rem;
+  padding: 8px 16px;
+  border-radius: 8px;
+}
+
+/* Question card */
+.question-card {
+  border-radius: 12px;
+  border-left: 4px solid #0d6efd;
+}
+
+/* Option radio buttons */
+.option-label {
+  cursor: pointer;
+  padding: 10px 16px;
+  border-radius: 8px;
+  transition: background-color 0.15s;
+}
+.option-label:hover {
+  background-color: #e9ecef;
+}
+.option-selected {
+  background-color: #cfe2ff;
+  border: 1px solid #0d6efd;
+}
+
+/* Result card */
+.result-circle {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 0 auto;
+}
+
+/* Dashboard stat card */
+.stat-card {
+  border-radius: 12px;
+  border: none;
+}
+
+/* Page headings */
+.page-title {
+  font-weight: 700;
+  color: #212529;
+}

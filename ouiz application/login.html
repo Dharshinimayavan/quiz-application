@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>QuizApp – Login</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+
+  <style>
+    /* ═══════════════════════════════════════════
+       ROOT & RESET
+    ═══════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary:      #4f46e5;
+      --primary-dark: #3730a3;
+      --primary-light:#818cf8;
+      --accent:       #06b6d4;
+      --success:      #10b981;
+      --danger:       #ef4444;
+      --warning:      #f59e0b;
+      --dark:         #0f172a;
+      --text:         #1e293b;
+      --muted:        #64748b;
+      --border:       #e2e8f0;
+      --bg:           #f1f5f9;
+      --card:         #ffffff;
+      --radius:       16px;
+      --shadow:       0 25px 60px rgba(0,0,0,0.18);
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg);
+      overflow-x: hidden;
+    }
+
+    /* ═══════════════════════════════════════════
+       ANIMATED BACKGROUND
+    ═══════════════════════════════════════════ */
+    .bg-animated {
+      position: fixed; inset: 0; z-index: 0;
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 40%, #312e81 70%, #1e40af 100%);
+      overflow: hidden;
+    }
+
+    /* Floating blobs */
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.25;
+      animation: floatBlob 12s ease-in-out infinite;
+    }
+    .blob-1 { width: 500px; height: 500px; background: #4f46e5; top: -150px; left: -100px; animation-delay: 0s; }
+    .blob-2 { width: 400px; height: 400px; background: #06b6d4; bottom: -100px; right: -80px; animation-delay: 3s; }
+    .blob-3 { width: 300px; height: 300px; background: #a855f7; top: 40%; left: 30%; animation-delay: 6s; }
+    .blob-4 { width: 250px; height: 250px; background: #10b981; bottom: 20%; left: 10%; animation-delay: 9s; }
+
+    @keyframes floatBlob {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33%       { transform: translate(30px, -40px) scale(1.05); }
+      66%       { transform: translate(-20px, 20px) scale(0.96); }
+    }
+
+    /* Floating particles */
+    .particles { position: absolute; inset: 0; }
+    .particle {
+      position: absolute;
+      width: 4px; height: 4px;
+      background: rgba(255,255,255,0.4);
+      border-radius: 50%;
+      animation: rise linear infinite;
+    }
+    @keyframes rise {
+      0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 0.6; }
+      100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+    }
+
+    /* ═══════════════════════════════════════════
+       PAGE LAYOUT
+    ═══════════════════════════════════════════ */
+    .page-wrapper {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      display: flex;
+      width: 100%;
+      max-width: 960px;
+      min-height: 600px;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      animation: slideUp 0.7s cubic-bezier(.22,1,.36,1) forwards;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ═══════════════════════════════════════════
+       LEFT PANEL – BRANDING
+    ═══════════════════════════════════════════ */
+    .left-panel {
+      flex: 1.1;
+      background: linear-gradient(160deg, #4f46e5 0%, #1e40af 50%, #0f172a 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 56px 44px;
+      position: relative;
+      overflow: hidden;
+      color: #fff;
+    }
+
+    /* Decorative rings */
+    .ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.08);
+      animation: rotateSlow linear infinite;
+    }
+    .ring-1 { width: 300px; height: 300px; top: -80px; right: -80px; animation-duration: 30s; }
+    .ring-2 { width: 200px; height: 200px; bottom: -50px; left: -50px; animation-duration: 20s; animation-direction: reverse; }
+    .ring-3 { width: 450px; height: 450px; top: 50%; left: 50%; transform: translate(-50%,-50%); animation-duration: 45s; }
+    @keyframes rotateSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .ring-3 { animation: rotateSlow3 45s linear infinite; }
+    @keyframes rotateSlow3 {
+      from { transform: translate(-50%,-50%) rotate(0deg); }
+      to   { transform: translate(-50%,-50%) rotate(360deg); }
+    }
+
+    /* Logo */
+    .brand-logo {
+      width: 90px; height: 90px;
+      background: rgba(255,255,255,0.12);
+      border: 2px solid rgba(255,255,255,0.2);
+      border-radius: 24px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 44px;
+      margin-bottom: 24px;
+      backdrop-filter: blur(10px);
+      animation: pulse 3s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0.2); }
+      50%       { box-shadow: 0 0 0 16px rgba(255,255,255,0); }
+    }
+
+    .brand-title {
+      font-size: 38px; font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 10px;
+    }
+    .brand-title span { color: #a5b4fc; }
+
+    .brand-sub {
+      font-size: 15px; opacity: 0.8; line-height: 1.7;
+      text-align: center; margin-bottom: 36px;
+    }
+
+    /* Feature chips */
+    .features { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+    .feature-item {
+      display: flex; align-items: center; gap: 14px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 12px 16px;
+      backdrop-filter: blur(6px);
+      animation: fadeInLeft 0.5s ease forwards;
+      opacity: 0;
+    }
+    .feature-item:nth-child(1) { animation-delay: 0.5s; }
+    .feature-item:nth-child(2) { animation-delay: 0.65s; }
+    .feature-item:nth-child(3) { animation-delay: 0.8s; }
+    .feature-item:nth-child(4) { animation-delay: 0.95s; }
+    @keyframes fadeInLeft {
+      from { opacity: 0; transform: translateX(-20px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .feature-icon {
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+    .feature-text strong { display: block; font-size: 14px; font-weight: 600; }
+    .feature-text span   { font-size: 12px; opacity: 0.7; }
+
+    /* Stats row */
+    .stats-row {
+      display: flex; gap: 20px; margin-top: 32px;
+    }
+    .stat-box {
+      text-align: center;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 14px 20px;
+      flex: 1;
+    }
+    .stat-box .num { font-size: 24px; font-weight: 800; color: #a5b4fc; }
+    .stat-box .lbl { font-size: 11px; opacity: 0.7; margin-top: 2px; }
+
+    /* ═══════════════════════════════════════════
+       RIGHT PANEL – FORM
+    ═══════════════════════════════════════════ */
+    .right-panel {
+      flex: 1;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 52px 48px;
+      position: relative;
+    }
+
+    /* Top-right corner decoration */
+    .right-panel::before {
+      content: '';
+      position: absolute; top: 0; right: 0;
+      width: 120px; height: 120px;
+      background: linear-gradient(225deg, #ede9fe 0%, transparent 60%);
+      border-radius: 0 0 0 100%;
+    }
+
+    .form-header { margin-bottom: 32px; }
+    .form-header h2 {
+      font-size: 28px; font-weight: 800;
+      color: var(--dark); letter-spacing: -0.5px;
+    }
+    .form-header p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+    /* Tab switcher */
+    .role-tabs {
+      display: flex; gap: 8px;
+      background: #f1f5f9;
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 28px;
+    }
+    .role-tab {
+      flex: 1; padding: 9px;
+      border: none; background: transparent;
+      border-radius: 9px;
+      font-size: 13px; font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.25s;
+      font-family: 'Poppins', sans-serif;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .role-tab.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .role-tab:hover:not(.active) { background: rgba(255,255,255,0.5); color: var(--text); }
+
+    /* Input groups */
+    .field-group { margin-bottom: 20px; }
+    .field-label {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 13px; font-weight: 600;
+      color: var(--text); margin-bottom: 8px;
+    }
+    .field-label i { color: var(--primary); font-size: 12px; }
+
+    .input-box {
+      position: relative;
+      display: flex; align-items: center;
+    }
+    .input-box .prefix-icon {
+      position: absolute; left: 14px;
+      color: var(--muted); font-size: 15px;
+      pointer-events: none; z-index: 2;
+      transition: color 0.2s;
+    }
+    .input-box input {
+      width: 100%;
+      padding: 13px 14px 13px 42px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-size: 14px;
+      font-family: 'Poppins', sans-serif;
+      color: var(--text);
+      background: #fafafa;
+      outline: none;
+      transition: all 0.25s;
+    }
+    .input-box input:focus {
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(79,70,229,0.08);
+    }
+    .input-box input:focus + .focus-ring { opacity: 1; }
+    .input-box input::placeholder { color: #b0bec5; }
+
+    /* Active icon color on focus */
+    .input-box:focus-within .prefix-icon { color: var(--primary); }
+
+    .toggle-pw {
+      position: absolute; right: 14px;
+      background: none; border: none;
+      color: var(--muted); font-size: 15px;
+      cursor: pointer; padding: 4px;
+      transition: color 0.2s;
+      line-height: 1;
+    }
+    .toggle-pw:hover { color: var(--primary); }
+
+    /* Forgot password */
+    .forgot-row {
+      display: flex; justify-content: flex-end;
+      margin-top: -10px; margin-bottom: 20px;
+    }
+    .forgot-link {
+      font-size: 12px; color: var(--primary);
+      text-decoration: none; font-weight: 500;
+    }
+    .forgot-link:hover { text-decoration: underline; }
+
+    /* Remember me */
+    .remember-row {
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 22px;
+    }
+    .remember-row input[type="checkbox"] {
+      width: 16px; height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .remember-row label {
+      font-size: 13px; color: var(--muted); cursor: pointer;
+    }
+
+    /* Submit button */
+    .btn-login {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px; font-weight: 700;
+      font-family: 'Poppins', sans-serif;
+      cursor: pointer;
+      letter-spacing: 0.3px;
+      transition: all 0.25s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 6px 20px rgba(79,70,229,0.4);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-login::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+      opacity: 0; transition: opacity 0.25s;
+    }
+    .btn-login:hover::before { opacity: 1; }
+    .btn-login:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(79,70,229,0.45); }
+    .btn-login:active { transform: translateY(0); }
+    .btn-login:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+
+    /* Spinner */
+    .spin-icon {
+      display: inline-block;
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Divider */
+    .or-divider {
+      display: flex; align-items: center; gap: 12px;
+      margin: 20px 0;
+    }
+    .or-divider::before, .or-divider::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+    .or-divider span { font-size: 12px; color: var(--muted); white-space: nowrap; font-weight: 500; }
+
+    /* Quick-fill demo buttons */
+    .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .demo-btn {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 2px solid;
+      background: transparent;
+      font-family: 'Poppins', sans-serif;
+      font-size: 12px; font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .demo-btn.admin { border-color: #dc2626; color: #dc2626; }
+    .demo-btn.admin:hover { background: #fef2f2; transform: translateY(-1px); }
+    .demo-btn.user  { border-color: var(--success); color: var(--success); }
+    .demo-btn.user:hover  { background: #f0fdf4; transform: translateY(-1px); }
+
+    /* Credentials info cards */
+    .creds-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .cred-card {
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 11px;
+      font-family: 'Courier New', monospace;
+      border: 1px solid;
+    }
+    .cred-card.admin-cred { background: #fef2f2; border-color: #fecaca; }
+    .cred-card.user-cred  { background: #f0fdf4; border-color: #bbf7d0; }
+    .cred-title {
+      font-size: 10px; font-weight: 700; letter-spacing: 1px;
+      margin-bottom: 4px; font-family: 'Poppins', sans-serif;
+    }
+    .cred-card.admin-cred .cred-title { color: #dc2626; }
+    .cred-card.user-cred  .cred-title { color: #059669; }
+    .cred-line { color: #374151; line-height: 1.7; }
+
+    /* Alert box */
+    .alert-box {
+      display: none;
+      align-items: flex-start; gap: 10px;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13px;
+      margin-bottom: 18px;
+      animation: fadeIn 0.3s ease;
+    }
+    .alert-box.show { display: flex; }
+    .alert-box.error   { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .alert-box.success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Register link */
+    .register-row {
+      text-align: center; margin-top: 20px;
+      font-size: 13px; color: var(--muted);
+    }
+    .register-row a { color: var(--primary); font-weight: 600; text-decoration: none; }
+    .register-row a:hover { text-decoration: underline; }
+
+    /* Success overlay */
+    .success-overlay {
+      display: none;
+      position: absolute; inset: 0;
+      background: #fff;
+      border-radius: 0 24px 24px 0;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      animation: fadeIn 0.4s ease;
+    }
+    .success-overlay.show { display: flex; }
+    .success-circle {
+      width: 80px; height: 80px;
+      background: linear-gradient(135deg, var(--success), #059669);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 36px;
+      margin-bottom: 20px;
+      animation: bounceIn 0.5s cubic-bezier(.22,1,.36,1);
+      box-shadow: 0 10px 30px rgba(16,185,129,0.35);
+    }
+    @keyframes bounceIn {
+      from { transform: scale(0); }
+      to   { transform: scale(1); }
+    }
+    .success-title { font-size: 22px; font-weight: 800; color: var(--dark); }
+    .success-sub   { font-size: 14px; color: var(--muted); margin-top: 6px; }
+    .redirect-bar  {
+      width: 200px; height: 4px;
+      background: #e2e8f0; border-radius: 2px;
+      margin-top: 24px; overflow: hidden;
+    }
+    .redirect-fill {
+      height: 100%; background: var(--success);
+      border-radius: 2px;
+      animation: fillBar 2s linear forwards;
+    }
+    @keyframes fillBar { from { width: 0%; } to { width: 100%; } }
+
+    /* Password strength */
+    .strength-bar { display: none; margin-top: 8px; }
+    .strength-bar.show { display: block; }
+    .strength-segments { display: flex; gap: 4px; margin-bottom: 4px; }
+    .seg {
+      flex: 1; height: 4px; border-radius: 2px;
+      background: var(--border); transition: background 0.3s;
+    }
+    .strength-label { font-size: 11px; color: var(--muted); font-weight: 500; }
+
+    /* Tooltip on input */
+    .input-hint {
+      font-size: 11px; color: var(--muted);
+      margin-top: 5px; display: none;
+    }
+    .input-hint.show { display: block; }
+    .input-hint.error { color: var(--danger); }
+    .input-hint.ok    { color: var(--success); }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .left-panel { display: none; }
+      .right-panel { padding: 40px 28px; border-radius: 24px; }
+      .login-card  { border-radius: 24px; }
+      .success-overlay { border-radius: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ░░ ANIMATED BACKGROUND ░░ -->
+  <div class="bg-animated">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="blob blob-4"></div>
+    <div class="particles" id="particles"></div>
+  </div>
+
+  <!-- ░░ PAGE ░░ -->
+  <div class="page-wrapper">
+    <div class="login-card">
+
+      <!-- ════════════════════════════
+           LEFT PANEL
+      ════════════════════════════ -->
+      <div class="left-panel">
+        <!-- Decorative rings -->
+        <div class="ring ring-1"></div>
+        <div class="ring ring-2"></div>
+        <div class="ring ring-3"></div>
+
+        <!-- Branding -->
+        <div class="brand-logo">🎯</div>
+        <h1 class="brand-title">Quiz<span>App</span></h1>
+        <p class="brand-sub">
+          Test your knowledge.<br>Track your progress.<br>Beat the clock.
+        </p>
+
+        <!-- Feature list -->
+        <div class="features">
+          <div class="feature-item">
+            <div class="feature-icon" style="background:rgba(99,102,241,0.3)">📚</div>
+            <div class="feature-text">
+              <strong>Multiple Topics</strong>
+              <span>Java, Spring, DSA, Web Dev & more</span>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon" style="background:rgba(6,182,212,0.3)">⏱️</div>
+            <div class="feature-text">
+              <strong>Timed Challenges</strong>
+              <span>Beat the clock on every quiz</span>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon" style="background:rgba(16,185,129,0.3)">📊</div>
+            <div class="feature-text">
+              <strong>Instant Results</strong>
+              <span>See your score immediately</span>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon" style="background:rgba(245,158,11,0.3)">🏆</div>
+            <div class="feature-text">
+              <strong>Track History</strong>
+              <span>Monitor your improvement over time</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="num">4+</div>
+            <div class="lbl">Quizzes</div>
+          </div>
+          <div class="stat-box">
+            <div class="num">20+</div>
+            <div class="lbl">Questions</div>
+          </div>
+          <div class="stat-box">
+            <div class="num">100%</div>
+            <div class="lbl">Free</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════════════════════
+           RIGHT PANEL – FORM
+      ════════════════════════════ -->
+      <div class="right-panel" id="rightPanel">
+
+        <!-- Success overlay (shown after login) -->
+        <div class="success-overlay" id="successOverlay">
+          <div class="success-circle">✓</div>
+          <div class="success-title">Login Successful!</div>
+          <div class="success-sub" id="successSubMsg">Redirecting to dashboard...</div>
+          <div class="redirect-bar"><div class="redirect-fill"></div></div>
+        </div>
+
+        <!-- Form header -->
+        <div class="form-header">
+          <h2>Welcome back 👋</h2>
+          <p>Sign in to continue to QuizApp</p>
+        </div>
+
+        <!-- Role tabs -->
+        <div class="role-tabs">
+          <button class="role-tab active" id="tabUser" onclick="setRole('user')">
+            <i class="fa fa-user"></i> Student Login
+          </button>
+          <button class="role-tab" id="tabAdmin" onclick="setRole('admin')">
+            <i class="fa fa-shield-halved"></i> Admin Login
+          </button>
+        </div>
+
+        <!-- Alert box -->
+        <div class="alert-box error" id="alertBox">
+          <i class="fa fa-circle-exclamation" style="margin-top:2px;flex-shrink:0"></i>
+          <span id="alertMsg">Invalid email or password.</span>
+        </div>
+
+        <!-- Login form -->
+        <form id="loginForm" onsubmit="handleLogin(event)" novalidate>
+
+          <!-- Email -->
+          <div class="field-group">
+            <label class="field-label" for="email">
+              <i class="fa fa-envelope"></i> Email Address
+            </label>
+            <div class="input-box">
+              <i class="fa fa-at prefix-icon"></i>
+              <input
+                type="email" id="email" name="email"
+                placeholder="you@example.com"
+                autocomplete="email"
+                oninput="validateEmail()"
+                onfocus="clearAlert()"
+              />
+            </div>
+            <div class="input-hint" id="emailHint"></div>
+          </div>
+
+          <!-- Password -->
+          <div class="field-group">
+            <label class="field-label" for="password">
+              <i class="fa fa-lock"></i> Password
+            </label>
+            <div class="input-box">
+              <i class="fa fa-key prefix-icon"></i>
+              <input
+                type="password" id="password" name="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                oninput="onPasswordInput()"
+                onfocus="clearAlert()"
+              />
+              <button type="button" class="toggle-pw" onclick="togglePw()" id="pwToggleBtn" title="Show/hide password">
+                <i class="fa fa-eye" id="pwEyeIcon"></i>
+              </button>
+            </div>
+            <!-- Password strength bar -->
+            <div class="strength-bar" id="strengthBar">
+              <div class="strength-segments">
+                <div class="seg" id="seg1"></div>
+                <div class="seg" id="seg2"></div>
+                <div class="seg" id="seg3"></div>
+                <div class="seg" id="seg4"></div>
+              </div>
+              <div class="strength-label" id="strengthLabel"></div>
+            </div>
+            <div class="input-hint" id="pwHint"></div>
+          </div>
+
+          <!-- Row: Remember me + Forgot -->
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:22px">
+            <label class="remember-row" style="margin:0;gap:8px;display:flex;align-items:center;cursor:pointer">
+              <input type="checkbox" id="rememberMe" />
+              <span style="font-size:13px;color:var(--muted)">Remember me</span>
+            </label>
+            <a href="#" class="forgot-link" onclick="forgotPassword()">Forgot password?</a>
+          </div>
+
+          <!-- Submit -->
+          <button type="submit" class="btn-login" id="loginBtn">
+            <i class="fa fa-right-to-bracket"></i>
+            <span id="btnText">Sign In</span>
+          </button>
+        </form>
+
+        <!-- Divider -->
+        <div class="or-divider"><span>or use a demo account</span></div>
+
+        <!-- Quick fill buttons -->
+        <div class="demo-grid">
+          <button class="demo-btn admin" onclick="fillDemo('admin')">
+            <i class="fa fa-shield-halved"></i> Fill Admin
+          </button>
+          <button class="demo-btn user" onclick="fillDemo('user')">
+            <i class="fa fa-user-graduate"></i> Fill User
+          </button>
+        </div>
+
+        <!-- Credential cards -->
+        <div class="creds-grid" style="margin-top:12px">
+          <div class="cred-card admin-cred">
+            <div class="cred-title">🔴 ADMIN</div>
+            <div class="cred-line">admin@gmail.com</div>
+            <div class="cred-line">admin123</div>
+          </div>
+          <div class="cred-card user-cred">
+            <div class="cred-title">🟢 USER</div>
+            <div class="cred-line">user@gmail.com</div>
+            <div class="cred-line">user123</div>
+          </div>
+        </div>
+
+        <!-- Register link -->
+        <div class="register-row">
+          Don't have an account?
+          <a href="register.html">Create one free →</a>
+        </div>
+
+      </div><!-- /right-panel -->
+    </div><!-- /login-card -->
+  </div><!-- /page-wrapper -->
+
+  <script>
+    /* ══════════════════════════════════════════
+       PARTICLE GENERATOR
+    ══════════════════════════════════════════ */
+    (function spawnParticles() {
+      const container = document.getElementById('particles');
+      for (let i = 0; i < 30; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const size = Math.random() * 4 + 2;
+        p.style.cssText = `
+          left: ${Math.random()*100}%;
+          width: ${size}px; height: ${size}px;
+          animation-duration: ${Math.random()*14+8}s;
+          animation-delay: ${Math.random()*10}s;
+          opacity: ${Math.random()*0.5+0.1};
+        `;
+        container.appendChild(p);
+      }
+    })();
+
+    /* ══════════════════════════════════════════
+       STATE
+    ══════════════════════════════════════════ */
+    let currentRole = 'user';
+    let pwVisible   = false;
+
+    /* ══════════════════════════════════════════
+       ROLE TABS
+    ══════════════════════════════════════════ */
+    function setRole(role) {
+      currentRole = role;
+      document.getElementById('tabUser').classList.toggle('active', role === 'user');
+      document.getElementById('tabAdmin').classList.toggle('active', role === 'admin');
+      clearAlert();
+    }
+
+    /* ══════════════════════════════════════════
+       DEMO FILL
+    ══════════════════════════════════════════ */
+    function fillDemo(role) {
+      setRole(role);
+      if (role === 'admin') {
+        document.getElementById('email').value    = 'admin@gmail.com';
+        document.getElementById('password').value = 'admin123';
+      } else {
+        document.getElementById('email').value    = 'user@gmail.com';
+        document.getElementById('password').value = 'user123';
+      }
+      clearAlert();
+      hideHints();
+      // Quick visual feedback
+      flashField('email');
+      flashField('password');
+    }
+
+    function flashField(id) {
+      const el = document.getElementById(id);
+      el.style.borderColor = '#10b981';
+      el.style.background  = '#f0fdf4';
+      setTimeout(() => { el.style.borderColor = ''; el.style.background = ''; }, 800);
+    }
+
+    /* ══════════════════════════════════════════
+       SHOW / HIDE PASSWORD
+    ══════════════════════════════════════════ */
+    function togglePw() {
+      pwVisible = !pwVisible;
+      const input = document.getElementById('password');
+      const icon  = document.getElementById('pwEyeIcon');
+      input.type  = pwVisible ? 'text' : 'password';
+      icon.className = pwVisible ? 'fa fa-eye-slash' : 'fa fa-eye';
+    }
+
+    /* ══════════════════════════════════════════
+       EMAIL VALIDATION
+    ══════════════════════════════════════════ */
+    function validateEmail() {
+      const val   = document.getElementById('email').value.trim();
+      const hint  = document.getElementById('emailHint');
+      const input = document.getElementById('email');
+      if (!val) { hideHint(hint, input); return; }
+
+      const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+      hint.className = 'input-hint show ' + (valid ? 'ok' : 'error');
+      hint.textContent = valid ? '✓ Valid email address' : '✗ Enter a valid email (e.g. you@example.com)';
+      input.style.borderColor = valid ? 'var(--success)' : 'var(--danger)';
+    }
+
+    function hideHint(hint, input) {
+      hint.className = 'input-hint';
+      input.style.borderColor = '';
+    }
+
+    /* ══════════════════════════════════════════
+       PASSWORD STRENGTH
+    ══════════════════════════════════════════ */
+    function onPasswordInput() {
+      const val = document.getElementById('password').value;
+      const bar  = document.getElementById('strengthBar');
+
+      if (!val) { bar.className = 'strength-bar'; resetSegs(); return; }
+      bar.className = 'strength-bar show';
+
+      let score = 0;
+      if (val.length >= 6)  score++;
+      if (val.length >= 10) score++;
+      if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
+      if (/[0-9]/.test(val) || /[^a-zA-Z0-9]/.test(val)) score++;
+
+      const colors = ['#ef4444','#f59e0b','#3b82f6','#10b981'];
+      const labels = ['Weak','Fair','Good','Strong'];
+      const segs = [1,2,3,4];
+
+      resetSegs();
+      for (let i = 0; i < score; i++) {
+        document.getElementById('seg'+(i+1)).style.background = colors[score-1];
+      }
+      document.getElementById('strengthLabel').textContent = 'Strength: ' + labels[score-1];
+      document.getElementById('strengthLabel').style.color  = colors[score-1];
+    }
+
+    function resetSegs() {
+      [1,2,3,4].forEach(i => {
+        document.getElementById('seg'+i).style.background = 'var(--border)';
+      });
+      document.getElementById('strengthLabel').textContent = '';
+    }
+
+    /* ══════════════════════════════════════════
+       ALERT HELPERS
+    ══════════════════════════════════════════ */
+    function showAlert(msg, type='error') {
+      const box = document.getElementById('alertBox');
+      box.className = 'alert-box show ' + type;
+      document.getElementById('alertMsg').textContent = msg;
+    }
+
+    function clearAlert() {
+      document.getElementById('alertBox').className = 'alert-box error';
+    }
+
+    function hideHints() {
+      document.getElementById('emailHint').className = 'input-hint';
+      document.getElementById('pwHint').className    = 'input-hint';
+      document.getElementById('email').style.borderColor    = '';
+      document.getElementById('password').style.borderColor = '';
+    }
+
+    /* ══════════════════════════════════════════
+       FORGOT PASSWORD
+    ══════════════════════════════════════════ */
+    function forgotPassword() {
+      const email = document.getElementById('email').value.trim();
+      if (email) {
+        showAlert('Password reset link sent to: ' + email + ' (demo only)', 'success');
+      } else {
+        showAlert('Please enter your email address first.', 'error');
+        document.getElementById('email').focus();
+      }
+    }
+
+    /* ══════════════════════════════════════════
+       FORM SUBMISSION
+    ══════════════════════════════════════════ */
+    function handleLogin(e) {
+      e.preventDefault();
+
+      const email    = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const btn      = document.getElementById('loginBtn');
+      const btnText  = document.getElementById('btnText');
+
+      clearAlert();
+
+      // Basic validation
+      if (!email) {
+        showAlert('Please enter your email address.');
+        document.getElementById('email').focus();
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showAlert('Please enter a valid email address.');
+        document.getElementById('email').focus();
+        return;
+      }
+      if (!password) {
+        showAlert('Please enter your password.');
+        document.getElementById('password').focus();
+        return;
+      }
+      if (password.length < 6) {
+        showAlert('Password must be at least 6 characters.');
+        document.getElementById('password').focus();
+        return;
+      }
+
+      // Set loading state
+      btn.disabled = true;
+      btnText.textContent = 'Signing in...';
+      btn.innerHTML = '<span class="spin-icon"></span><span>Signing in...</span>';
+
+      // Simulate API call (replace with real Axios call when backend runs)
+      setTimeout(() => {
+        const ADMIN = { email: 'admin@gmail.com', password: 'admin123', role: 'ADMIN', name: 'Admin User' };
+        const USER  = { email: 'user@gmail.com',  password: 'user123',  role: 'USER',  name: 'John Doe' };
+
+        let matched = null;
+        if (email === ADMIN.email && password === ADMIN.password) matched = ADMIN;
+        if (email === USER.email  && password === USER.password)  matched = USER;
+
+        if (matched) {
+          // Save to localStorage (matches what React app expects)
+          localStorage.setItem('token', 'demo-jwt-token-' + matched.role.toLowerCase());
+          localStorage.setItem('name',  matched.name);
+          localStorage.setItem('email', matched.email);
+          localStorage.setItem('role',  matched.role);
+
+          // Show success overlay
+          const overlay = document.getElementById('successOverlay');
+          document.getElementById('successSubMsg').textContent =
+            matched.role === 'ADMIN'
+              ? 'Redirecting to Admin Dashboard...'
+              : 'Redirecting to User Dashboard...';
+          overlay.classList.add('show');
+
+          // Redirect after 2.2s
+          setTimeout(() => {
+            window.location.href = matched.role === 'ADMIN' ? 'admin.html' : 'dashboard.html';
+          }, 2200);
+
+        } else {
+          // Reset button
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa fa-right-to-bracket"></i><span id="btnText">Sign In</span>';
+
+          // Shake animation
+          const form = document.getElementById('loginForm');
+          form.style.animation = 'none';
+          form.offsetHeight; // reflow
+          form.style.animation = 'shake 0.4s ease';
+
+          showAlert('Invalid email or password. Please try again.');
+        }
+      }, 1400);
+    }
+
+    /* Shake animation */
+    const shakeStyle = document.createElement('style');
+    shakeStyle.textContent = `
+      @keyframes shake {
+        0%,100%{ transform:translateX(0) }
+        20%    { transform:translateX(-8px) }
+        40%    { transform:translateX(8px) }
+        60%    { transform:translateX(-6px) }
+        80%    { transform:translateX(6px) }
+      }
+    `;
+    document.head.appendChild(shakeStyle);
+
+    /* ══════════════════════════════════════════
+       AUTO-FILL FROM LOCALSTORAGE (remember me)
+    ══════════════════════════════════════════ */
+    window.addEventListener('DOMContentLoaded', () => {
+      const saved = localStorage.getItem('remembered_email');
+      if (saved) {
+        document.getElementById('email').value = saved;
+        document.getElementById('rememberMe').checked = true;
+      }
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', () => {
+      if (document.getElementById('rememberMe').checked) {
+        localStorage.setItem('remembered_email', document.getElementById('email').value.trim());
+      } else {
+        localStorage.removeItem('remembered_email');
+      }
+    });
+  </script>
+</body>
+</html>

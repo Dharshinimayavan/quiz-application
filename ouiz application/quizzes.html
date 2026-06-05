@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>QuizApp – Quiz List</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--primary:#4f46e5;--primary-dark:#3730a3;--primary-light:#818cf8;--accent:#06b6d4;--success:#10b981;--warning:#f59e0b;--danger:#ef4444;--dark:#0f172a;--text:#1e293b;--muted:#64748b;--border:#e2e8f0;--light:#f8fafc;--sidebar-w:260px;}
+    html,body{height:100%;font-family:'Poppins',sans-serif;background:var(--light);overflow-x:hidden;}
+
+    /* ─ Sidebar identical to dashboard ─ */
+    .sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:linear-gradient(160deg,#0f172a 0%,#1e1b4b 60%,#1e40af 100%);display:flex;flex-direction:column;z-index:100;box-shadow:4px 0 30px rgba(0,0,0,.25);transition:transform .3s ease;}
+    .sidebar.collapsed{transform:translateX(calc(-1 * var(--sidebar-w)));}
+    .sb-brand{display:flex;align-items:center;gap:12px;padding:24px 20px 20px;border-bottom:1px solid rgba(255,255,255,.08);}
+    .sb-logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;font-size:22px;}
+    .sb-brand-name{font-size:20px;font-weight:800;color:#fff;}
+    .sb-brand-name span{color:var(--primary-light);}
+    .sb-user{display:flex;align-items:center;gap:12px;padding:16px 20px;margin:12px 12px 0;background:rgba(255,255,255,.06);border-radius:14px;border:1px solid rgba(255,255,255,.08);}
+    .sb-avatar{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#fff;flex-shrink:0;}
+    .sb-uname{font-size:14px;font-weight:600;color:#fff;}
+    .sb-urole{font-size:11px;color:rgba(255,255,255,.5);}
+    .sb-nav{flex:1;padding:16px 12px;overflow-y:auto;}
+    .sb-section-label{font-size:10px;font-weight:700;letter-spacing:1.5px;color:rgba(255,255,255,.35);text-transform:uppercase;padding:0 8px;margin:16px 0 8px;}
+    .sb-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;color:rgba(255,255,255,.65);font-size:14px;font-weight:500;text-decoration:none;cursor:pointer;transition:all .2s;margin-bottom:2px;}
+    .sb-item:hover{background:rgba(255,255,255,.08);color:#fff;}
+    .sb-item.active{background:linear-gradient(135deg,rgba(79,70,229,.6),rgba(6,182,212,.3));color:#fff;box-shadow:0 4px 14px rgba(79,70,229,.3);}
+    .sb-item i{width:18px;text-align:center;font-size:15px;}
+    .sb-badge{margin-left:auto;background:var(--danger);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;}
+    .sb-footer{padding:16px 12px;border-top:1px solid rgba(255,255,255,.08);}
+    .sb-logout{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;color:rgba(255,255,255,.6);font-size:14px;font-weight:500;cursor:pointer;transition:all .2s;background:none;border:none;width:100%;font-family:'Poppins',sans-serif;}
+    .sb-logout:hover{background:rgba(239,68,68,.15);color:#fca5a5;}
+    /* ─ Topbar ─ */
+    .topbar{position:fixed;top:0;left:var(--sidebar-w);right:0;height:68px;background:rgba(255,255,255,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;z-index:99;box-shadow:0 2px 20px rgba(0,0,0,.06);transition:left .3s ease;}
+    .topbar-left{display:flex;align-items:center;gap:14px;}
+    .burger{background:none;border:none;cursor:pointer;font-size:20px;color:var(--muted);padding:4px;transition:color .2s;}
+    .burger:hover{color:var(--primary);}
+    .topbar-right{display:flex;align-items:center;gap:12px;}
+    .top-user{display:flex;align-items:center;gap:10px;background:var(--light);border:1px solid var(--border);border-radius:12px;padding:7px 14px 7px 7px;cursor:pointer;transition:all .2s;}
+    .top-user:hover{border-color:var(--primary);}
+    .top-avatar{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;}
+    .top-uname{font-size:13px;font-weight:600;color:var(--text);}
+    /* ─ Main ─ */
+    .main{margin-left:var(--sidebar-w);padding-top:68px;min-height:100vh;transition:margin-left .3s;}
+    .content{padding:28px;}
+    .sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;}
+    .sb-overlay.show{display:block;}
+
+    /* ─ Page specific ─ */
+    .page-header{margin-bottom:24px;}
+    .page-header h2{font-size:26px;font-weight:800;color:var(--dark);letter-spacing:-.5px;}
+    .page-header p{font-size:14px;color:var(--muted);margin-top:4px;}
+
+    /* Filter bar */
+    .filter-bar{
+      display:flex;gap:10px;flex-wrap:wrap;align-items:center;
+      background:#fff;border:1px solid var(--border);border-radius:16px;
+      padding:14px 20px;margin-bottom:24px;
+    }
+    .search-box{
+      position:relative;flex:1;min-width:200px;
+    }
+    .search-box i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px;}
+    .search-box input{
+      width:100%;padding:10px 14px 10px 40px;
+      border:2px solid var(--border);border-radius:10px;
+      font-size:14px;font-family:'Poppins',sans-serif;color:var(--text);
+      outline:none;transition:all .2s;background:#fafafa;
+    }
+    .search-box input:focus{border-color:var(--primary);background:#fff;box-shadow:0 0 0 4px rgba(79,70,229,.08);}
+    .filter-btn{
+      padding:9px 16px;border-radius:10px;border:2px solid var(--border);
+      background:#fff;font-size:13px;font-weight:600;color:var(--muted);
+      cursor:pointer;transition:all .2s;font-family:'Poppins',sans-serif;
+      display:flex;align-items:center;gap:6px;
+    }
+    .filter-btn:hover,.filter-btn.active{border-color:var(--primary);color:var(--primary);background:#f5f3ff;}
+
+    /* Quiz cards */
+    .quiz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;}
+    .quiz-card{
+      background:#fff;border-radius:20px;
+      border:1px solid var(--border);overflow:hidden;
+      transition:all .3s;display:flex;flex-direction:column;
+    }
+    .quiz-card:hover{transform:translateY(-6px);box-shadow:0 20px 50px rgba(0,0,0,.1);border-color:transparent;}
+    .qc-top{padding:24px 24px 0;display:flex;align-items:flex-start;justify-content:space-between;}
+    .qc-icon{width:58px;height:58px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:28px;}
+    .qc-diff{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;}
+    .diff-easy{background:#d1fae5;color:#065f46;}
+    .diff-med {background:#fef3c7;color:#92400e;}
+    .diff-hard{background:#fee2e2;color:#991b1b;}
+    .qc-body{padding:16px 24px;flex:1;}
+    .qc-title{font-size:18px;font-weight:800;color:var(--dark);margin-bottom:6px;}
+    .qc-desc{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:14px;}
+    .qc-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+    .qc-tag{font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;background:var(--light);color:var(--muted);}
+    .qc-meta{display:flex;gap:16px;font-size:13px;color:var(--muted);}
+    .qc-meta span{display:flex;align-items:center;gap:5px;}
+    .qc-footer{padding:16px 24px 24px;border-top:1px solid var(--light);display:flex;gap:10px;}
+    .btn-start{
+      flex:1;padding:11px;border-radius:12px;border:none;
+      background:linear-gradient(135deg,var(--primary),var(--accent));
+      color:#fff;font-weight:700;font-size:14px;cursor:pointer;
+      font-family:'Poppins',sans-serif;transition:all .2s;
+      display:flex;align-items:center;justify-content:center;gap:8px;
+    }
+    .btn-start:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(79,70,229,.4);}
+    .btn-info{
+      width:44px;height:44px;border-radius:12px;
+      border:2px solid var(--border);background:#fff;
+      cursor:pointer;transition:all .2s;
+      display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:16px;
+    }
+    .btn-info:hover{border-color:var(--primary);color:var(--primary);}
+
+    /* Empty state */
+    .empty-state{
+      grid-column:1/-1;text-align:center;padding:60px 20px;
+      background:#fff;border-radius:20px;border:1px solid var(--border);
+    }
+    .empty-state .emoji{font-size:56px;margin-bottom:16px;}
+    .empty-state h4{font-size:18px;font-weight:700;color:var(--dark);}
+    .empty-state p{font-size:14px;color:var(--muted);margin-top:6px;}
+
+    /* Modal */
+    .modal-overlay{
+      display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);
+      z-index:1000;align-items:center;justify-content:center;padding:20px;
+    }
+    .modal-overlay.show{display:flex;}
+    .modal-box{
+      background:#fff;border-radius:24px;max-width:480px;width:100%;
+      box-shadow:0 30px 60px rgba(0,0,0,.2);
+      animation:modalIn .3s cubic-bezier(.22,1,.36,1);
+    }
+    @keyframes modalIn{from{opacity:0;transform:scale(.95);}to{opacity:1;transform:scale(1);}}
+    .modal-top{padding:28px 28px 0;display:flex;justify-content:space-between;align-items:flex-start;}
+    .modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted);padding:4px;}
+    .modal-close:hover{color:var(--danger);}
+    .modal-body{padding:20px 28px 28px;}
+    .modal-icon{font-size:48px;margin-bottom:14px;display:block;}
+    .modal-title{font-size:22px;font-weight:800;color:var(--dark);margin-bottom:8px;}
+    .modal-desc{font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:20px;}
+    .modal-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;}
+    .mig-item{background:var(--light);border-radius:12px;padding:12px;border:1px solid var(--border);}
+    .mig-label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+    .mig-val{font-size:15px;font-weight:700;color:var(--dark);margin-top:2px;}
+    .btn-modal-start{
+      width:100%;padding:13px;border-radius:12px;border:none;
+      background:linear-gradient(135deg,var(--primary),var(--accent));
+      color:#fff;font-weight:700;font-size:15px;cursor:pointer;
+      font-family:'Poppins',sans-serif;transition:all .2s;
+    }
+    .btn-modal-start:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(79,70,229,.4);}
+
+    @media(max-width:991px){.sidebar{transform:translateX(calc(-1 * var(--sidebar-w)));}.sidebar.open{transform:translateX(0);}.topbar{left:0!important;}.main{margin-left:0!important;}}
+    @media(max-width:576px){.content{padding:16px;}.quiz-grid{grid-template-columns:1fr;}}
+  </style>
+</head>
+<body>
+
+<div class="sb-overlay" id="sbOverlay" onclick="toggleSidebar()"></div>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+  <div class="sb-brand">
+    <div class="sb-logo">🎯</div>
+    <span class="sb-brand-name">Quiz<span>App</span></span>
+  </div>
+  <div class="sb-user">
+    <div class="sb-avatar" id="sbAvatar">J</div>
+    <div><div class="sb-uname" id="sbName">John Doe</div><div class="sb-urole">🟢 Student</div></div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section-label">Main Menu</div>
+    <a href="dashboard.html" class="sb-item"><i class="fa fa-gauge"></i> Dashboard</a>
+    <a href="quizzes.html" class="sb-item active"><i class="fa fa-layer-group"></i> Browse Quizzes<span class="sb-badge">4</span></a>
+    <a href="results.html" class="sb-item"><i class="fa fa-chart-bar"></i> My Results</a>
+    <a href="dashboard.html" class="sb-item"><i class="fa fa-user-circle"></i> My Profile</a>
+    <div class="sb-section-label">Quick Start</div>
+    <a href="#" onclick="openModal(0)" class="sb-item"><i class="fa fa-coffee" style="color:#f59e0b"></i> Java Basics</a>
+    <a href="#" onclick="openModal(1)" class="sb-item"><i class="fa fa-leaf" style="color:#10b981"></i> Spring Boot</a>
+    <a href="#" onclick="openModal(2)" class="sb-item"><i class="fa fa-diagram-project" style="color:#06b6d4"></i> Data Structures</a>
+    <a href="#" onclick="openModal(3)" class="sb-item"><i class="fa fa-globe" style="color:#a855f7"></i> Web Dev</a>
+    <div class="sb-section-label">Account</div>
+    <a href="home.html" class="sb-item"><i class="fa fa-house"></i> Home</a>
+  </nav>
+  <div class="sb-footer">
+    <button class="sb-logout" onclick="logout()"><i class="fa fa-right-from-bracket"></i> Logout</button>
+  </div>
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar" id="topbar">
+  <div class="topbar-left">
+    <button class="burger" onclick="toggleSidebar()"><i class="fa fa-bars"></i></button>
+    <span style="font-size:18px;font-weight:700;color:var(--dark)">Browse Quizzes</span>
+  </div>
+  <div class="topbar-right">
+    <div class="top-user">
+      <div class="top-avatar" id="topAvatar">J</div>
+      <span class="top-uname" id="topName">John Doe</span>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main" id="main">
+  <div class="content">
+
+    <div class="page-header">
+      <h2>📚 Browse Quizzes</h2>
+      <p>Choose a quiz and test your knowledge. All quizzes are timed — good luck!</p>
+    </div>
+
+    <!-- Filter bar -->
+    <div class="filter-bar">
+      <div class="search-box">
+        <i class="fa fa-search"></i>
+        <input type="text" id="searchInput" placeholder="Search quizzes..." oninput="filterQuizzes()"/>
+      </div>
+      <button class="filter-btn active" id="filterAll" onclick="setFilter('all')">All Topics</button>
+      <button class="filter-btn" id="filterEasy" onclick="setFilter('easy')">🟢 Easy</button>
+      <button class="filter-btn" id="filterMed" onclick="setFilter('medium')">🟡 Medium</button>
+      <button class="filter-btn" id="filterHard" onclick="setFilter('hard')">🔴 Hard</button>
+    </div>
+
+    <!-- Quiz grid -->
+    <div class="quiz-grid" id="quizGrid"></div>
+
+  </div>
+</div>
+
+<!-- QUIZ DETAIL MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal-box">
+    <div class="modal-top">
+      <span class="modal-icon" id="mIcon"></span>
+      <button class="modal-close" onclick="document.getElementById('modal').classList.remove('show')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-title" id="mTitle"></div>
+      <div class="modal-desc" id="mDesc"></div>
+      <div class="modal-info-grid">
+        <div class="mig-item"><div class="mig-label">Questions</div><div class="mig-val" id="mQ"></div></div>
+        <div class="mig-item"><div class="mig-label">Duration</div><div class="mig-val" id="mDur"></div></div>
+        <div class="mig-item"><div class="mig-label">Difficulty</div><div class="mig-val" id="mDiff"></div></div>
+        <div class="mig-item"><div class="mig-label">Pass Mark</div><div class="mig-val">60%</div></div>
+      </div>
+      <button class="btn-modal-start" id="mStartBtn">🚀 Start Quiz Now</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* Auth */
+  const token = localStorage.getItem('token');
+  const name  = localStorage.getItem('name') || 'Student';
+  if (!token) window.location.href = 'login.html';
+  const initial = name.charAt(0).toUpperCase();
+  document.getElementById('sbName').textContent    = name;
+  document.getElementById('sbAvatar').textContent  = initial;
+  document.getElementById('topName').textContent   = name;
+  document.getElementById('topAvatar').textContent = initial;
+
+  /* Sidebar */
+  function toggleSidebar() {
+    const sb = document.getElementById('sidebar');
+    const ov = document.getElementById('sbOverlay');
+    if (window.innerWidth >= 992) {
+      sb.classList.toggle('collapsed');
+      const c = sb.classList.contains('collapsed');
+      document.getElementById('main').style.marginLeft   = c ? '0' : 'var(--sidebar-w)';
+      document.getElementById('topbar').style.left       = c ? '0' : 'var(--sidebar-w)';
+    } else {
+      sb.classList.toggle('open');
+      ov.classList.toggle('show');
+    }
+  }
+
+  /* Data */
+  const quizzes = [
+    { id:1, title:'Java Basics', icon:'☕', bg:'#ede9fe', desc:'Test your core Java knowledge — keywords, OOP, inheritance, data types and collections.', q:5, dur:15, diff:'easy', tags:['OOP','Syntax','Types'], color:'#6d28d9' },
+    { id:2, title:'Spring Boot', icon:'🌿', bg:'#cffafe', desc:'Spring Boot REST APIs, Spring Security, JPA annotations, dependency injection and MVC.', q:5, dur:20, diff:'medium', tags:['REST','JPA','Security'], color:'#0e7490' },
+    { id:3, title:'Data Structures', icon:'🌲', bg:'#d1fae5', desc:'Stacks, queues, binary trees, hash maps, sorting algorithms, and Big-O complexity.', q:5, dur:25, diff:'hard', tags:['Trees','Sorting','Big-O'], color:'#065f46' },
+    { id:4, title:'Web Development', icon:'🌐', bg:'#fef3c7', desc:'HTML semantics, CSS selectors, JavaScript fundamentals and DOM manipulation basics.', q:5, dur:10, diff:'easy', tags:['HTML','CSS','JS'], color:'#92400e' },
+  ];
+
+  const diffLabel = { easy:'🟢 Easy', medium:'🟡 Medium', hard:'🔴 Hard' };
+  const diffClass = { easy:'diff-easy', medium:'diff-med', hard:'diff-hard' };
+
+  let activeFilter = 'all';
+  let searchTerm   = '';
+
+  function renderGrid() {
+    const grid = document.getElementById('quizGrid');
+    const filtered = quizzes.filter(q => {
+      const matchF = activeFilter === 'all' || q.diff === activeFilter;
+      const matchS = q.title.toLowerCase().includes(searchTerm) || q.desc.toLowerCase().includes(searchTerm);
+      return matchF && matchS;
+    });
+    if (!filtered.length) {
+      grid.innerHTML = `<div class="empty-state"><div class="emoji">🔍</div><h4>No quizzes found</h4><p>Try a different search or filter.</p></div>`;
+      return;
+    }
+    grid.innerHTML = filtered.map((q,i) => `
+      <div class="quiz-card">
+        <div class="qc-top">
+          <div class="qc-icon" style="background:${q.bg}">${q.icon}</div>
+          <span class="qc-diff ${diffClass[q.diff]}">${diffLabel[q.diff]}</span>
+        </div>
+        <div class="qc-body">
+          <div class="qc-title">${q.title}</div>
+          <div class="qc-desc">${q.desc}</div>
+          <div class="qc-tags">${q.tags.map(t=>`<span class="qc-tag">${t}</span>`).join('')}</div>
+          <div class="qc-meta">
+            <span><i class="fa fa-circle-question" style="color:${q.color}"></i> ${q.q} Questions</span>
+            <span><i class="fa fa-clock" style="color:var(--muted)"></i> ${q.dur} min</span>
+          </div>
+        </div>
+        <div class="qc-footer">
+          <button class="btn-start" onclick="window.location.href='quiz.html?id=${q.id}'">
+            <i class="fa fa-play"></i> Start Quiz
+          </button>
+          <button class="btn-info" onclick="openModal(${quizzes.indexOf(q)})" title="Details">
+            <i class="fa fa-info"></i>
+          </button>
+        </div>
+      </div>`).join('');
+  }
+
+  function setFilter(f) {
+    activeFilter = f;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('filter'+f.charAt(0).toUpperCase()+f.slice(1)).classList.add('active');
+    renderGrid();
+  }
+  function filterQuizzes() {
+    searchTerm = document.getElementById('searchInput').value.toLowerCase();
+    renderGrid();
+  }
+
+  /* Modal */
+  function openModal(idx) {
+    const q = quizzes[idx];
+    document.getElementById('mIcon').textContent  = q.icon;
+    document.getElementById('mTitle').textContent = q.title;
+    document.getElementById('mDesc').textContent  = q.desc;
+    document.getElementById('mQ').textContent     = q.q + ' Questions';
+    document.getElementById('mDur').textContent   = q.dur + ' minutes';
+    document.getElementById('mDiff').textContent  = diffLabel[q.diff];
+    document.getElementById('mStartBtn').onclick  = () => window.location.href = 'quiz.html?id='+q.id;
+    document.getElementById('modal').classList.add('show');
+  }
+  function closeModal(e) {
+    if (e.target.id === 'modal') document.getElementById('modal').classList.remove('show');
+  }
+
+  function logout() {
+    localStorage.clear();
+    window.location.href = 'login.html';
+  }
+
+  renderGrid();
+</script>
+</body>
+</html>
